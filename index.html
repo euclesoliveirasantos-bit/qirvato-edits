@@ -299,38 +299,39 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .left,.right{left:8px;right:auto;width:min(560px,calc(100vw - 16px));height:calc(100dvh - 16px);bottom:8px}
   .zoomWrap input{width:56px}.tlTime{font-size:11px;padding:4px 6px}
 }
-  /* Qirvato Edits V2.1.1 beta: correcao do painel branco + visual mobile moderno */
+/* V2.1.1: gaveta fechada some de verdade e nao bloqueia a timeline */
 :root{color-scheme:dark}
-html,body{background:#08050f!important;color:#f7f2ff!important}
+html,body{background:#08050f;color:#f7f2ff}
 body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!important;opacity:0!important;pointer-events:none!important}
-.exportModal{z-index:9999!important;background:rgba(5,2,12,.82)!important}
-.exportCard{background:linear-gradient(160deg,#1d1142,#100a1e)!important;color:#fff!important;border:1px solid #4c2a8f!important}
-@media(max-width:820px){
-  body{background:radial-gradient(120% 60% at 50% -10%,#2a1660 0,#120826 42%,#08050f 78%)!important}
-  .topbar{background:rgba(13,7,28,.88)!important;backdrop-filter:blur(14px);border-bottom:1px solid rgba(168,85,247,.28)!important;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-  .logoMark{background:linear-gradient(135deg,#a855f7,#6d28d9)!important;border-radius:10px!important;box-shadow:0 0 18px rgba(168,85,247,.55)}
-  .beta{background:#2a1660!important;border:1px solid #4c2a8f!important;color:#d8b4fe!important;border-radius:99px!important}
-  .exportBtn{background:linear-gradient(135deg,#d946ef,#7c3aed)!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(168,85,247,.5)!important}
-  .player,.timeline,.card{background:linear-gradient(165deg,rgba(35,20,72,.92),rgba(16,10,30,.96))!important;border:1px solid rgba(139,92,246,.38)!important;border-radius:20px!important;box-shadow:0 16px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.05)}
-  .stageWrap,.stage{background:#000!important;border-radius:16px!important}
-  .pill,.tlTime,select,input,textarea{background:#1e1538!important;color:#fff!important;border:1px solid #3b2175!important;border-radius:11px!important}
-  .play{background:linear-gradient(135deg,#a855f7,#7c3aed)!important;box-shadow:0 0 24px rgba(168,85,247,.65)!important}
-  .toolbar{background:rgba(13,7,28,.94)!important;backdrop-filter:blur(16px);border-top:1px solid rgba(168,85,247,.32)!important;box-shadow:0 -12px 32px rgba(0,0,0,.45)}
-  .panelBtn{color:#cbbcf2!important;border-radius:16px!important}
-  .panelBtn.active{background:linear-gradient(180deg,#3b1a78,#21104a)!important;color:#fff!important;border:1px solid rgba(168,85,247,.55)!important;box-shadow:0 0 18px rgba(124,58,237,.35)}
-  .left,.right,#mediaPanel,#soonPanel{background:linear-gradient(180deg,#1b0f3a,#0e0820)!important;color:#f7f2ff!important;border-top:1px solid #7c3aed!important;border-radius:22px 22px 0 0!important;box-shadow:0 -18px 44px rgba(0,0,0,.55)}
-  .importBox{background:rgba(124,58,237,.12)!important;border:1.5px dashed #8b5cf6!important;color:#fff!important;border-radius:18px!important}
-  .tab,.pill,.speedBtn{background:#241452!important;color:#e9d5ff!important;border-color:#3b2175!important}
-  .tab.active{background:linear-gradient(135deg,#7c3aed,#a855f7)!important;color:#fff!important}
-  .clipCard,.propRow,.audioRow{color:#f7f2ff!important}
-  input[type=range]{accent-color:#a855f7}
-  .toast{background:#241452!important;border-color:#a855f7!important;color:#fff!important}
+.exportModal{z-index:9999}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){
+  body{background:radial-gradient(120% 60% at 50% -10%,#2a1660 0,#120826 42%,#08050f 78%)}
+  .topbar{background:rgba(13,7,28,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(168,85,247,.28)}
+  .player,.timeline{background:linear-gradient(165deg,rgba(35,20,72,.94),rgba(16,10,30,.97));border:1px solid rgba(139,92,246,.4);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.38)}
+  .toolbar{background:rgba(13,7,28,.96);backdrop-filter:blur(16px);border-top:1px solid rgba(168,85,247,.32)}
+  .panelBtn.active{background:linear-gradient(180deg,#3b1a78,#21104a);border:1px solid rgba(168,85,247,.55);border-radius:16px}
+  .left,.right{
+    height:min(64svh,580px);max-height:calc(100svh - 132px);
+    background:linear-gradient(180deg,#1b0f3a,#0e0820);color:#f7f2ff;
+    border:1px solid rgba(139,92,246,.55);border-radius:22px;
+    visibility:hidden;opacity:0;pointer-events:none;
+    transform:translateY(calc(100% + 140px));
+    transition:transform .25s ease,opacity .2s ease,visibility 0s linear .25s;
+  }
+  body.mobileMediaOpen .left,body.mobilePropsOpen .right{
+    visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0);
+    transition:transform .25s ease,opacity .2s ease,visibility 0s;
+  }
+  .left{display:flex;flex-direction:column;overflow:hidden}
+  #mediaPanel{display:flex!important;flex-direction:column;flex:1;min-height:0}
+  .gridWrap{min-height:90px}
+  .importBox{background:rgba(124,58,237,.14);border:1.5px dashed #8b5cf6;border-radius:18px}
 }
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.1.0 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.1.1 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -2447,6 +2448,7 @@ renderMedia();
 renderTimeline();
 updateUndoButtons();
 updateProxyButton();
+if(mobileLayout())setTimeout(()=>toast("Toca em Mídia aqui embaixo pra importar 💜",3600),500);
 </script>
 </body>
 </html>
