@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08050f">
 <title>Qirvato Edits</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
@@ -191,13 +192,118 @@ kbd{background:#241452;border:1px solid #4c2a8f;border-bottom-width:3px;border-r
 @keyframes exportBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes exportPulse{0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.45)}50%{box-shadow:0 0 0 14px rgba(168,85,247,0)}}
 @keyframes exportShimmer{from{background-position:0 0}to{background-position:200% 0}}
-@media(max-width:720px){.shortcutsGrid{grid-template-columns:1fr}}
-@media(max-width:1100px){.right{display:none}.left{width:270px;flex-basis:270px}.saved{display:none}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.row{touch-action:pan-x pan-y}
+.tracksWrap,.gridWrap,.right{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheetClose,.mobileBackdrop{display:none}
+@media(pointer:coarse){
+  .trim{width:24px}.clip .label{margin-left:29px}.wave{margin-right:29px}
+  .iconBtn{padding:9px}.remove{width:27px;height:27px;font-size:16px}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .right{width:285px;flex-basis:285px}.left{width:250px;flex-basis:250px}.saved{display:none}
+  .toolbar{overflow-x:auto;overflow-y:hidden}.panelBtn{min-width:68px;flex:0 0 auto}.topSearch{width:150px;flex:0 0 auto}
+  .project{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){
+  .topbar{order:1;height:48px;flex-basis:48px;gap:6px;padding:0 8px}
+  .workspace{order:2;padding:6px;gap:0}
+  .timeline{order:3;height:218px;flex-basis:218px;margin:0 6px 6px}
+  .timeline.expanded{height:min(54dvh,380px);flex-basis:min(54dvh,380px)}
+  .toolbar{order:4;position:relative;z-index:220;height:calc(58px + env(safe-area-inset-bottom));flex-basis:calc(58px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .logo{font-size:17px;gap:7px}.logoMark{width:27px;height:27px;font-size:17px}.beta{font-size:9px;padding:2px 5px}
+  .project,.saved,.avatar,#helpBtn,.topbar .iconBtn[title="Avisos"],.topbar .iconBtn[title="Configurações"],.topSearch,.toolbar .iconBtn,.toolbar .spacer{display:none}
+  .exportBtn{padding:9px 15px;border-radius:9px}
+  .panelBtn{min-width:62px;flex:0 0 62px;font-size:11px;border-radius:10px}
+  .panelBtn .ic{font-size:19px}
+  .player{padding:8px;border-radius:12px}
+  .previewHead{font-size:13px;margin-bottom:4px;gap:6px}
+  #resBadge,.previewHead .iconBtn[title="Configurações do preview"]{display:none}
+  .proxyBtn{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 9px;font-size:12px}
+  .placeholder{font-size:19px;padding:12px}.placeholder small{font-size:13px}
+  .controls{gap:6px;padding-top:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .controls::-webkit-scrollbar{display:none}
+  .controls .ctrl{flex:0 0 auto;padding:7px}.controls [data-soon="Imagem"],.controls [data-soon="Capturar quadro"]{display:none}
+  .play{width:42px;height:42px;flex:0 0 42px}
+  .timeLabel{font-size:12px}
+  select.pill{font-size:16px;height:39px;padding:6px 8px}
+  #qualitySel{width:78px;flex:0 0 78px}#formatSel{width:158px;flex:0 0 158px}
+  .progressWrap{height:24px;touch-action:none}
+  .tlTools{height:40px;flex-basis:40px;gap:3px;padding:0 8px}
+  .tlTools .iconBtn{padding:7px}
+  .zoomWrap{gap:5px}.zoomWrap input{width:72px}
+  .tlTime{font-size:12px;padding:4px 7px}
+  .headers{width:52px;flex-basis:52px;padding-top:26px}
+  .header{height:30px;padding:0 6px;gap:4px;font-size:12px}
+  .header button{padding:3px;font-size:11px}.header button:last-child{display:none}
+  .ruler{height:26px}.tick{top:5px;font-size:10px}
+  .row{height:30px}.clip{top:3px;height:24px}.clipGhost{top:3px;height:24px}
+  .trim{width:24px}.clip .label{margin-left:29px;font-size:11.5px}.wave{margin-right:29px;height:14px}
+  .playhead{top:26px}.playhead:after{top:-26px;left:-8px;width:18px}
+  .left,.right{position:fixed;z-index:230;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;flex:none;height:min(64dvh,580px);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.72);transform:translateY(calc(100% + 90px));transition:transform .25s ease}
+  .left{padding:12px}.right{padding:0 14px 14px}
+  body.mobileMediaOpen .left,body.mobilePropsOpen .right{transform:translateY(0)}
+  .mobileBackdrop{display:block;position:fixed;inset:0;z-index:210;background:rgba(3,1,8,.62);opacity:0;pointer-events:none;transition:opacity .2s ease}
+  body.mobileMediaOpen .mobileBackdrop,body.mobilePropsOpen .mobileBackdrop{opacity:1;pointer-events:auto}
+  .sheetClose{display:grid;place-items:center;position:absolute;top:8px;right:8px;z-index:8;width:36px;height:36px;border-radius:11px;border:1px solid var(--line2);background:var(--panel3);color:#fff;font-size:19px;font-weight:900}
+  .left .importBox{margin-top:36px;padding:13px}
+  .tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+  .tab{min-height:38px;padding:8px 11px;flex:0 0 auto}
+  .grid{gap:8px}.thumb{height:74px}.mediaName{font-size:11px}
+  .proxyBadge{font-size:9.5px;padding:5px 7px}.badge{font-size:9.5px;padding:4px 6px}
+  .rightTabs{padding:12px 48px 0 14px;gap:15px}
+  .clipCard b{max-width:155px}
+  .propRow{grid-template-columns:16px 68px 1fr 16px;gap:7px}
+  .propRow.pos{grid-template-columns:16px 62px 48px 48px 1fr 16px;gap:6px}
+  .val{width:60px;height:39px;font-size:16px;padding:6px}
+  .val.small{width:48px}
+  input[type=range]{height:32px}
+  .audioRow{grid-template-columns:22px 1fr 62px;gap:8px}
+  .audioRow.speed{grid-template-columns:22px 68px 1fr;gap:8px}
+  .speedBtn{padding:11px 0}.kfBtn{padding:13px}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+  .trimTip{max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
+  .exportModal,.shortcutsModal{padding:10px}
+  .exportCard{padding:22px 18px;max-height:94dvh;overflow:auto}
+  .exportRing{width:134px;height:134px}.exportPercent{font-size:34px}
+  .shortcutsCard{padding:18px}.shortcutsGrid{grid-template-columns:1fr}
+}
+@media(max-width:900px) and (max-height:700px){
+  .topbar{height:44px;flex-basis:44px}
+  .toolbar{height:calc(54px + env(safe-area-inset-bottom));flex-basis:calc(54px + env(safe-area-inset-bottom))}
+  .timeline{height:206px;flex-basis:206px}
+  .headers{padding-top:24px}.header{height:28px}.ruler{height:24px}.row{height:28px}
+  .clip{height:22px}.clipGhost{height:22px}.playhead{top:24px}.playhead:after{top:-24px}
+}
+@media(max-width:380px){
+  .topbar{gap:3px;padding:0 6px}.logo{font-size:15px;gap:5px}.logoMark{width:25px;height:25px}
+  .beta{font-size:8px;padding:2px 4px}.topbar .iconBtn{padding:5px}.exportBtn{padding:8px 11px;font-size:14px}
+  .panelBtn{min-width:58px;flex-basis:58px;font-size:10.5px}
+  .headers{width:48px;flex-basis:48px}.zoomWrap input{width:56px}.tlTime{display:none}
+  #formatSel{width:146px;flex-basis:146px}.proxyBtn{max-width:128px}
+}
+@media(max-height:500px) and (pointer:coarse){
+  body{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,46vw);grid-template-rows:44px minmax(0,1fr) 52px;grid-template-areas:"top top" "workspace timeline" "toolbar timeline"}
+  .topbar{grid-area:top;height:44px;flex-basis:auto}
+  .workspace{grid-area:workspace;min-width:0;min-height:0;padding:6px 0 6px 6px}
+  .timeline{grid-area:timeline;min-width:0;height:auto;flex-basis:auto;margin:6px}
+  .timeline.expanded{height:auto;flex-basis:auto}
+  .toolbar{grid-area:toolbar;height:52px;flex-basis:auto}
+  .panelBtn{min-width:58px;flex-basis:58px}
+  .player{padding:8px 10px}.previewHead{margin-bottom:3px}.progressWrap{height:20px}
+  #formatSel{width:136px;flex-basis:136px}#qualitySel{width:72px;flex-basis:72px}
+  .headers{width:50px;flex-basis:50px;padding-top:26px}.header{height:44px}
+  .ruler{height:26px}.row{height:44px}.clip{top:4px;height:36px}.clipGhost{top:4px;height:36px}
+  .playhead{top:26px}.playhead:after{top:-26px}
+  .left,.right{left:8px;right:auto;width:min(560px,calc(100vw - 16px));height:calc(100dvh - 16px);bottom:8px}
+  .zoomWrap input{width:56px}.tlTime{font-size:11px;padding:4px 6px}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.0.2 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.1.0 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -216,11 +322,13 @@ kbd{background:#241452;border:1px solid #4c2a8f;border-bottom-width:3px;border-r
   <button class="iconBtn" title="Layout" data-soon="Layout">▦</button>
   <button class="iconBtn" title="Mais" data-soon="Mais">⋯</button>
 </nav>
+<div class="mobileBackdrop" id="mobileBackdrop"></div>
 <main class="workspace">
   <aside class="left card">
+    <button class="sheetClose" data-close-sheet title="Fechar">×</button>
     <div id="mediaPanel" style="display:flex;flex-direction:column;flex:1;min-height:0">
       <div class="importBox" id="importBox">
-        <div class="up">⇪</div><b>Importar Vídeo ou Imagem</b><small>Arraste arquivos ou clique aqui</small>
+        <div class="up">⇪</div><b>Importar Vídeo ou Imagem</b><small>Arraste arquivos ou toque/clique aqui</small>
       </div>
       <div class="tabs" id="filterTabs">
         <button class="tab active" data-filter="all">Todos</button>
@@ -279,6 +387,7 @@ kbd{background:#241452;border:1px solid #4c2a8f;border-bottom-width:3px;border-r
     <div class="progressWrap" id="progressWrap"><div class="progress"><div class="fill" id="fill"></div></div></div>
   </section>
   <aside class="right card">
+    <button class="sheetClose" data-close-sheet title="Fechar">×</button>
     <div class="rightTabs">
       <button class="rightTab active">Propriedades</button>
       <button class="rightTab" data-soon="Animação">Animação</button>
@@ -404,9 +513,31 @@ const BETA_MSG="Um passo de cada vez 💜 Ainda estamos na beta, mas vem muita a
 function betaSoon(){toast(BETA_MSG,3400)}
 function showTip(e,text){
   const tip=$("trimTip");tip.textContent=text;tip.style.display="block";
-  tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY-38)+"px";
+  const maxLeft=Math.max(8,innerWidth-tip.offsetWidth-8);
+  tip.style.left=clamp(e.clientX+14,8,maxLeft)+"px";
+  tip.style.top=Math.max(8,e.clientY-42)+"px";
 }
 function hideTip(){$("trimTip").style.display="none"}
+
+/* Celular: Mídia e Ajustes viram gavetas */
+const mobileLayout=()=>matchMedia("(max-width:900px), (max-height:500px) and (pointer:coarse)").matches;
+function setPanelActive(index){
+  document.querySelectorAll(".panelBtn").forEach((x,i)=>x.classList.toggle("active",i===index));
+}
+function closeMobileSheets(){
+  document.body.classList.remove("mobileMediaOpen","mobilePropsOpen");
+  setPanelActive(0);
+}
+function toggleMobileSheet(kind){
+  const mediaOpen=document.body.classList.contains("mobileMediaOpen");
+  const propsOpen=document.body.classList.contains("mobilePropsOpen");
+  document.body.classList.remove("mobileMediaOpen","mobilePropsOpen");
+  if(kind==="media"&&!mediaOpen){document.body.classList.add("mobileMediaOpen");setPanelActive(0)}
+  else if(kind==="props"&&!propsOpen){document.body.classList.add("mobilePropsOpen");setPanelActive(7)}
+  else setPanelActive(0);
+}
+$("mobileBackdrop").onclick=closeMobileSheets;
+document.querySelectorAll("[data-close-sheet]").forEach(b=>b.onclick=closeMobileSheets);
 
 /* Barra de ferramentas */
 const PANELS=[["🖼","Mídia"],["🎵","Áudio"],["T","Texto"],["☺","Stickers"],["✦","Efeitos"],["⋈","Transições"],["◉","Filtros"],["⚙","Ajustes"]];
@@ -416,9 +547,11 @@ PANELS.forEach(([ic,label],i)=>{
   b.className="panelBtn"+(i===0?" active":"");
   b.innerHTML='<span class="ic">'+ic+'</span>'+label;
   b.onclick=()=>{
+    if(mobileLayout()&&i===0){toggleMobileSheet("media");return}
+    if(mobileLayout()&&label==="Ajustes"){toggleMobileSheet("props");return}
     if(i!==0){betaSoon();return}
-    document.querySelectorAll(".panelBtn").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
+    closeMobileSheets();
+    setPanelActive(0);
     $("mediaPanel").style.display="flex";
     $("soonPanel").style.display="none";
   };
@@ -658,7 +791,14 @@ function selectClip(clip,seek,rerender){
   }else{
     renderMedia();renderTimeline();
   }
-  if(seek&&clip)playheadTime=clip.start;
+  if(seek&&clip){
+    playheadTime=clip.start;
+    if(mobileLayout())requestAnimationFrame(()=>{
+      const wrap=$("tracksWrap"),x=clip.start*PX;
+      if(x<wrap.scrollLeft+30||x>wrap.scrollLeft+wrap.clientWidth-70)
+        wrap.scrollLeft=Math.max(0,x-50);
+    });
+  }
   syncPreview(true);
   syncSpeedUI();
 }
@@ -723,6 +863,11 @@ function updatePlayhead(){
   $("timeLabel").textContent=fmt(playheadTime)+" / "+fmt(d);
   $("tlTime").textContent=fmt(playheadTime);
   $("fill").style.width=(d?playheadTime/d*100:0)+"%";
+  if(playing&&mobileLayout()){
+    const wrap=$("tracksWrap"),x=playheadTime*PX;
+    if(x>wrap.scrollLeft+wrap.clientWidth-55||x<wrap.scrollLeft+25)
+      wrap.scrollLeft=Math.max(0,x-55);
+  }
 }
 
 /* Arrastar clipe */
@@ -738,7 +883,7 @@ function startClipPointer(e,clip,el){
   const startX=e.clientX,startY=e.clientY;
   const rows=[...document.querySelectorAll(".row")];
   const headers=[...document.querySelectorAll(".header")];
-  const rowH=32;
+  const rowH=rows[0]?rows[0].offsetHeight:32;
   const ghost=document.createElement("div");
   ghost.className="clipGhost";
   ghost.style.left=orig.start*PX+"px";
@@ -1059,6 +1204,7 @@ async function importFiles(files){
     queueProxy(item);
   }
   renderMedia();renderTimeline();syncPreview(true);
+  if(mobileLayout())closeMobileSheets();
 }
 $("importBox").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=e=>{importFiles([...e.target.files]);e.target.value=""};
@@ -1449,11 +1595,15 @@ $("deleteSelBtn").onclick=()=>deleteSelectedClip();
 function selectMedia(item){
   const clip=addClip(item);
   selectClip(clip,true);
+  if(mobileLayout())closeMobileSheets();
 }
 
 /* Play, pausa e busca */
 function togglePlay(){setPlaying(!playing)}
 $("playBtn").onclick=togglePlay;
+$("stage").addEventListener("click",()=>{
+  if(mobileLayout()&&totalDuration()>0)togglePlay();
+});
 $("backBtn").onclick=()=>seekBy(-5);
 $("fwdBtn").onclick=()=>seekBy(5);
 let scrubbing=false;
@@ -1492,8 +1642,9 @@ function fitStage(){
   const wrap=$("stageWrap"),stage=$("stage");
   if(!wrap.clientWidth||!wrap.clientHeight)return;
   const ratio=FORMATS[currentFormat];
-  const capW=Math.min(wrap.clientWidth*0.94,760);
-  const capH=Math.min(wrap.clientHeight*0.96,320);
+  const mobile=mobileLayout();
+  const capW=mobile?wrap.clientWidth*0.99:Math.min(wrap.clientWidth*0.94,760);
+  const capH=mobile?wrap.clientHeight*0.99:Math.min(wrap.clientHeight*0.96,320);
   const width=Math.min(capW,capH*ratio);
   stage.style.width=Math.round(width)+"px";
   stage.style.height=Math.round(width/ratio)+"px";
@@ -1502,7 +1653,13 @@ function fitStage(){
 }
 $("formatSel").onchange=e=>{currentFormat=e.target.value;fitStage()};
 $("qualitySel").onchange=e=>{currentQuality=+e.target.value;fitStage()};
-addEventListener("resize",fitStage);
+function handleResize(){
+  if(!mobileLayout())closeMobileSheets();
+  fitStage();
+  renderTimeline();
+}
+addEventListener("resize",handleResize);
+addEventListener("orientationchange",()=>setTimeout(handleResize,250));
 $("fullBtn2").onclick=()=>toggleFullscreen();
 
 /* Transformar, volume e velocidade */
@@ -1738,11 +1895,13 @@ function toggleShortcuts(force){
 function toggleFullscreen(){
   if(document.fullscreenElement)document.exitFullscreen();
   else if($("stage").requestFullscreen)$("stage").requestFullscreen();
+  else if(video.style.display!=="none"&&video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+  else toast("Tela cheia não é suportada neste navegador");
 }
 function saveProject(){
   const name=($("projectName").textContent||"Meu_Edit").trim().replace(/\.[^.]+$/,"")||"Meu_Edit";
   const data={
-    app:"Qirvato Edits",version:"2.0.2",name:name,
+    app:"Qirvato Edits",version:"2.1.0",name:name,
     format:currentFormat,quality:currentQuality,
     transform:transform,volume:volumeState,proxyEnabled:proxyEnabled,
     media:media.map(m=>({id:m.id,name:m.name,kind:m.kind,dur:m.dur,
@@ -1774,7 +1933,11 @@ addEventListener("keydown",e=>{
     if(key==="Escape"||key==="?"||key==="F1"){e.preventDefault();toggleShortcuts(false)}
     return;
   }
-  if(key==="Escape"){selectClip(null,false);return}
+  if(key==="Escape"){
+    if(document.body.classList.contains("mobileMediaOpen")||document.body.classList.contains("mobilePropsOpen"))closeMobileSheets();
+    else selectClip(null,false);
+    return;
+  }
   if(key==="F1"){e.preventDefault();toggleShortcuts(true);return}
   if(mod){
     if(lower==="o")$("fileInput").click();
@@ -1842,7 +2005,10 @@ function downloadBlob(blob,filename){
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
   a.download=filename;
+  a.rel="noopener";
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 $("cancelExportBtn").onclick=()=>{
@@ -2066,7 +2232,7 @@ async function exportWithWebCodecs(){
           if(pausedAt===null)pausedAt=performance.now();
           pausePlayback();
           setExportProgress(10+frameIndex/totalFrames*87,"Exportando o vídeo...",
-            "Esperando o notebook respirar...");
+            "Esperando o aparelho respirar...");
           await sleep(40);
           continue;
         }
