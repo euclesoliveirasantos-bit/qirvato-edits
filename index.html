@@ -323,6 +323,24 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
     transition:transform .25s ease,opacity .2s ease,visibility 0s;
   }
   .left{display:flex;flex-direction:column;overflow:hidden}
+  .controls{overflow:visible;gap:4px}
+  .controls .spacer{display:none}
+  .controls .ctrl{padding:4px}
+  .timeLabel{font-size:11px;white-space:nowrap}
+  #qualitySel{width:66px;flex:0 0 66px;padding:6px 4px;font-size:14px}
+  #formatSel{width:92px;flex:0 0 92px;padding:6px 4px;font-size:14px}
+  .toolbar{overflow:hidden;padding:0 2px}
+  .panelBtn{min-width:0;flex:1 1 0;font-size:10px;letter-spacing:-.2px;padding:2px 0;white-space:nowrap;overflow:hidden}
+  .panelBtn .ic{font-size:17px}
+  .controls{overflow:visible;gap:4px}
+  .controls .spacer{display:none}
+  .controls .ctrl{padding:4px}
+  .timeLabel{font-size:11px;white-space:nowrap}
+  #qualitySel{width:66px;flex:0 0 66px;padding:6px 4px;font-size:14px}
+  #formatSel{width:92px;flex:0 0 92px;padding:6px 4px;font-size:14px}
+  .toolbar{overflow:hidden;padding:0 2px}
+  .panelBtn{min-width:0;flex:1 1 0;font-size:10px;letter-spacing:-.2px;padding:2px 0;white-space:nowrap;overflow:hidden}
+  .panelBtn .ic{font-size:17px}
   #mediaPanel{display:flex!important;flex-direction:column;flex:1;min-height:0}
   .gridWrap{min-height:90px}
   .importBox{background:rgba(124,58,237,.14);border:1.5px dashed #8b5cf6;border-radius:18px}
@@ -331,7 +349,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.1.1 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.1.3 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -1306,7 +1324,7 @@ function removeMedia(item){
 /* Arquivos proxy: leve no preview, original na exportação */
 const proxySleep=ms=>new Promise(r=>setTimeout(r,ms));
 function proxyNeeded(item){
-  return item&&item.kind==="video"&&Math.max(item.width||0,item.height||0)>960;
+  return item&&item.kind==="video"&&Math.max(item.width||0,item.height||0)>(mobileLayout()?720:960);
 }
 function effectiveMediaSrc(item){
   return proxyEnabled&&!useOriginalMedia&&item&&item.kind==="video"&&
@@ -1401,7 +1419,7 @@ async function createProxy(item){
       v.onerror=()=>{clearTimeout(to);rej(new Error("erro ao abrir o vídeo"))};
     });
     const ow=v.videoWidth||item.width||1280,oh=v.videoHeight||item.height||720;
-    const scale=Math.min(1,854/Math.max(ow,oh));
+    const scale=Math.min(1,(mobileLayout()?640:854)/Math.max(ow,oh));
     const pw=Math.max(2,Math.round(ow*scale/2)*2);
     const ph=Math.max(2,Math.round(oh*scale/2)*2);
     setProxyState(item,{width:ow,height:oh,proxyStatus:"creating",
@@ -1444,7 +1462,7 @@ async function proxySeekStart(v){
   });
 }
 async function createProxyWithWebCodecs(item,v,pw,ph){
-  const fps=30;
+  const fps=mobileLayout()?24:30;
   const total=isFinite(v.duration)&&v.duration>0?v.duration:item.dur;
   const totalFrames=Math.max(1,Math.round(total*fps));
   const canvas=document.createElement("canvas");canvas.width=pw;canvas.height=ph;
@@ -1481,6 +1499,7 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
     vf.close();nextFrame++;
   };
   await proxySeekStart(v);
+  v.playbackRate=mobileLayout()?2.5:1;
   await new Promise((resolve,reject)=>{
     let done=false,drawing=false,pausedForQueue=false;
     let lastTime=-1,lastAdvance=performance.now();
