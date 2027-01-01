@@ -2273,7 +2273,13 @@ async function startExport(){
   await sleep(80);
   try{
     if(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData){
-      await exportWithWebCodecs();
+      try{await exportWithWebCodecs()}
+      catch(err){
+        if(err&&err.cancelled)throw err;
+        console.error(err);
+        setExportProgress(5,"Tentando de outro jeito...","");
+        await exportWithRecorder();
+      }
     }else{
       await exportWithRecorder();
     }
@@ -2302,19 +2308,25 @@ function exportSize(){
   }
   return [Math.max(2,w),Math.max(2,h)];
 }
-function drawExportFrame(ctx,w,h,stageW,stageH){
+function drawExportFrame(ctx,w,h,stageW,stageH,sourceEl,atTime){
+  stageW=stageW||$("stage").clientWidth||w;stageH=stageH||$("stage").clientHeight||h;
+  const t=atTime===undefined?playheadTime:atTime;
+  const clip=topVisualClip(t);
+  let el=null,ready=true;
+  if(clip){
+    const item=mediaOf(clip);
+    el=sourceEl||(item.kind==="video"?video:img);
+    ready=item.kind==="video"?(el.readyState>=2&&!el.seeking):(el.complete&&el.naturalWidth);
+    if(!ready)return false;
+  }
   ctx.globalAlpha=1;
   ctx.fillStyle="#000";
   ctx.fillRect(0,0,w,h);
-  stageW=stageW||$("stage").clientWidth||w;stageH=stageH||$("stage").clientHeight||h;
-  const clip=topVisualClip(playheadTime);
   if(clip){
     const item=mediaOf(clip);
-    const el=item.kind==="video"?video:img;
-    const ready=item.kind==="video"?(video.currentSrc===item.src&&video.readyState>=2&&!video.seeking):(img.complete&&img.naturalWidth);
     if(ready){
-      const nw=item.kind==="video"?(video.videoWidth||w):(img.naturalWidth||w);
-      const nh=item.kind==="video"?(video.videoHeight||h):(img.naturalHeight||h);
+      const nw=item.kind==="video"?(el.videoWidth||w):(el.naturalWidth||w);
+      const nh=item.kind==="video"?(el.videoHeight||h):(el.naturalHeight||h);
       const k=Math.min(w/nw,h/nh),dw=nw*k,dh=nh*k;
       ctx.save();
       ctx.translate(w/2+transform.x*(w/stageW),h/2+transform.y*(h/stageH));
@@ -2325,7 +2337,7 @@ function drawExportFrame(ctx,w,h,stageW,stageH){
       ctx.restore();
     }
   }
-  textClipsAt(playheadTime).forEach(tc=>{
+  textClipsAt(t).forEach(tc=>{
     const fs=Math.max(10,tc.size*h/720);
     ctx.save();
     ctx.translate(w/2+(tc.x||0)*(w/stageW),h/2+(tc.y||0)*(h/stageH));
@@ -2360,6 +2372,7 @@ function drawExportFrame(ctx,w,h,stageW,stageH){
     ctx.restore();
   });
   ctx.globalAlpha=1;
+  return true;
 }
 async function prepareExportAudio(total){
   const sampleRate=48000;
@@ -2395,6 +2408,9 @@ async function prepareExportAudio(total){
   }
   setExportProgress(2,"Preparando o áudio...","Se o vídeo for grande, essa parte demora um pouquinho");
   await sleep(60);
+  const uniqueItems=[...new Map(segments.map(s=>[s.item.id,s.item])).values()];
+  await Promise.all(uniqueItems.map(item=>getBuffer(item)));
+  checkExportCancel();
   for(let i=0;i<segments.length;i++){
     checkExportCancel();
     const seg=segments[i],buffer=await getBuffer(seg.item);
@@ -2429,7 +2445,7 @@ async function prepareExportAudio(total){
   });
   encoder.configure(config);
   const ch0=rendered.getChannelData(0),ch1=rendered.numberOfChannels>1?rendered.getChannelData(1):ch0;
-  const totalSamples=rendered.length,chunkSize=1024;
+  const totalSamples=rendered.length,chunkSize=4096;
   for(let pos=0;pos<totalSamples;pos+=chunkSize){
     checkExportCancel();
     while(encoder.encodeQueueSize>20){
@@ -2444,7 +2460,7 @@ async function prepareExportAudio(total){
       numberOfFrames:frames,numberOfChannels:2,
       timestamp:Math.round(pos/sampleRate*1000000),data:data});
     encoder.encode(ad);ad.close();
-    if(pos%(chunkSize*60)===0){
+    if(pos%(chunkSize*15)===0){
       setExportProgress(6+pos/totalSamples*4,"Codificando o áudio...","");
       await sleep(0);
     }
@@ -2461,7 +2477,7 @@ async function exportWithWebCodecs(){
   setExportProgress(10,"Exportando o vídeo...",w+" × "+h+" · "+fmt(total));
   const bitrate=Math.round(clamp(w*h*fps*0.12,2500000,6000000));
   let config={codec:"avc1.42001f",width:w,height:h,bitrate:bitrate,framerate:fps,
-    hardwareAcceleration:"no-preference",latencyMode:"realtime",avc:{format:"avc"}};
+    hardwareAcceleration:"prefer-hardware",latencyMode:"quality",avc:{format:"avc"}};
   let support=await VideoEncoder.isConfigSupported(config);
   if(!support.supported){
     config={codec:"avc1.42001e",width:w,height:h,bitrate:bitrate,framerate:fps,avc:{format:"avc"}};
@@ -2486,70 +2502,99 @@ async function exportWithWebCodecs(){
   const mutedBefore=[video.muted,audio.muted,audio2.muted,proxyAudio.muted];
   video.muted=true;audio.muted=true;audio2.muted=true;proxyAudio.muted=true;
   try{
-    seekTimeline(0);
-    await sleep(250);
-    exportRate=1;
     const totalFrames=Math.max(1,Math.ceil(total*fps));
     const stageW=$("stage").clientWidth||w,stageH=$("stage").clientHeight||h;
-    let frameIndex=0;
-    let start=performance.now(),pausedAt=null,pausedTotal=0;
-    const pausePlayback=()=>{
-      if(!playing)return;
-      playing=false;$("playBtn").textContent="▶";
-      video.pause();audio.pause();audio2.pause();proxyAudio.pause();
-    };
-    const resumePlayback=()=>{
-      if(playing)return;
-      playing=true;$("playBtn").textContent="⏸";
-      lastTick=performance.now();
-      syncPreview(false);
-      requestAnimationFrame(tick);
-    };
-    setPlaying(true);
+    /* Elementos próprios da exportação, pré-carregados: nada de gravar
+       quadro preto enquanto o preview ainda tá buscando o vídeo. */
+    const exportEls=new Map();
+    const visualItems=[...new Map(clips.filter(c=>c.track.startsWith("V")&&c.kind!=="text")
+      .map(c=>mediaOf(c)).filter(Boolean).map(m=>[m.id,m])).values()];
+    await Promise.all(visualItems.map(item=>new Promise(res=>{
+      if(item.kind==="image"){
+        const im=new Image();
+        im.onload=im.onerror=()=>res();
+        im.src=item.src;exportEls.set(item.id,im);
+      }else{
+        const v=document.createElement("video");
+        v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.src;
+        exportEls.set(item.id,v);
+        let done=false;const fin=()=>{if(!done){done=true;res()}};
+        v.oncanplay=fin;v.onerror=fin;setTimeout(fin,6000);
+      }
+    })));
+    checkExportCancel();
+    const seekExportVideo=(el,time)=>new Promise(res=>{
+      const target=clamp(time,0,Math.max(0,(el.duration||time+1)-0.03));
+      if(Math.abs((el.currentTime||0)-target)<0.002&&el.readyState>=2&&!el.seeking){res();return}
+      let done=false;const fin=()=>{if(!done){done=true;el.removeEventListener("seeked",fin);res()}};
+      el.addEventListener("seeked",fin);
+      try{el.currentTime=target}catch(err){fin();return}
+      setTimeout(fin,2500);
+    });
+    let currentClipId=null,currentEl=null;
     try{
-      while(frameIndex<totalFrames){
+      for(let frameIndex=0;frameIndex<totalFrames;frameIndex++){
         checkExportCancel();
         if(encodeError)throw encodeError;
-        if(encoder.encodeQueueSize>=2){
-          if(pausedAt===null)pausedAt=performance.now();
-          pausePlayback();
-          setExportProgress(10+frameIndex/totalFrames*87,"Exportando o vídeo...",
-            "Esperando o aparelho respirar...");
-          await sleep(40);
-          continue;
-        }
-        const now=performance.now();
-        if(pausedAt!==null){
-          pausedTotal+=now-pausedAt;pausedAt=null;
-          resumePlayback();
-        }
-        const elapsed=(now-start-pausedTotal)/1000;
         const frameTime=frameIndex/fps;
-        if(elapsed<frameTime){
-          await sleep(Math.min(20,Math.max(1,(frameTime-elapsed)*1000)));
-          continue;
+        playheadTime=Math.min(frameTime,total);
+        const clip=topVisualClip(frameTime);
+        let el=null;
+        if(clip){
+          const item=mediaOf(clip);
+          el=exportEls.get(item.id)||null;
+          if(item.kind==="video"&&el){
+            const desired=(clip.offset||0)+(frameTime-clip.start)*(clip.speed||1);
+            if(clip.id!==currentClipId||el!==currentEl||Math.abs(el.currentTime-desired)>0.18){
+              if(currentEl&&currentEl!==el&&currentEl.pause)currentEl.pause();
+              el.pause();
+              await seekExportVideo(el,desired);
+              checkExportCancel();
+              el.playbackRate=(clip.speed||1)*2;
+              const p=el.play();if(p&&p.catch)p.catch(()=>{});
+              currentClipId=clip.id;currentEl=el;
+            }else{
+              el.playbackRate=(clip.speed||1)*2;
+              if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{})}
+              const waitStart=performance.now();
+              while(el.currentTime<desired-0.004&&performance.now()-waitStart<160){
+                checkExportCancel();
+                await sleep(3);
+              }
+              if(el.currentTime<desired-0.18)await seekExportVideo(el,desired);
+            }
+            const readyStart=performance.now();
+            while((el.readyState<2||el.seeking)&&performance.now()-readyStart<2000){
+              checkExportCancel();
+              await sleep(10);
+            }
+          }
+        }else if(currentEl&&currentEl.pause){currentEl.pause();currentEl=null;currentClipId=null}
+        const drew=drawExportFrame(ctx,w,h,stageW,stageH,el,frameTime);
+        if(!drew&&clip&&mediaOf(clip).kind==="video"&&el){
+          await seekExportVideo(el,(clip.offset||0)+(frameTime-clip.start)*(clip.speed||1));
+          drawExportFrame(ctx,w,h,stageW,stageH,el,frameTime);
         }
-        if(elapsed-frameTime>0.75){
-          start+=(elapsed-frameTime)*1000;
-          seekTimeline(frameTime);
-          await sleep(50);
-          continue;
-        }
-        drawExportFrame(ctx,w,h,stageW,stageH);
         const vf=new VideoFrame(canvas,{timestamp:Math.round(frameTime*1000000),
           duration:Math.round(1000000/fps)});
-        encoder.encode(vf,{keyFrame:frameIndex%90===0});
+        encoder.encode(vf,{keyFrame:frameIndex%60===0});
         vf.close();
-        frameIndex++;
-        setExportProgress(10+frameIndex/totalFrames*87,"Exportando o vídeo...",
-          fmt(Math.min(frameTime,total))+" de "+fmt(total)+" · "+w+" × "+h);
-        await new Promise(r=>requestAnimationFrame(r));
+        if(frameIndex%5===0||frameIndex===totalFrames-1)
+          setExportProgress(10+(frameIndex+1)/totalFrames*87,"Exportando o vídeo...",
+            fmt(Math.min(frameTime,total))+" de "+fmt(total)+" · "+w+" × "+h);
+        while(encoder.encodeQueueSize>10){
+          checkExportCancel();
+          if(currentEl&&currentEl.pause)currentEl.pause();
+          await sleep(10);
+        }
+        if(frameIndex%30===29)await sleep(0);
       }
     }catch(err){
       try{encoder.close()}catch(e){}
       throw err;
+    }finally{
+      exportEls.forEach(el=>{if(el.pause)el.pause()});
     }
-    setPlaying(false);
     exportRate=1;
     setExportProgress(98,"Montando o MP4...","");
     await encoder.flush();encoder.close();
