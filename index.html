@@ -385,11 +385,42 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 .textOverlay:active{cursor:grabbing}
 .clip.textClip{background:linear-gradient(180deg,#7c3aed,#4c1d95)}
 @media(max-width:900px){#textPanel{padding-top:36px}.fontGrid{grid-template-columns:1fr 1fr 1fr}.fontBtn{font-size:15px;padding:10px 4px}}
+/* V2.3.2: Ajustes no celular sem tampar o preview */
+.mediaLayer{touch-action:none}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){
+  body.mobilePropsOpen .mobileBackdrop{opacity:0;pointer-events:none}
+  .right{
+    height:min(47svh,440px);max-height:calc(100svh - 150px);
+    left:6px;right:6px;bottom:calc(62px + env(safe-area-inset-bottom));
+    padding:0 14px 12px;border-radius:24px;
+    background:linear-gradient(180deg,rgba(35,20,72,.97),rgba(14,8,32,.98));
+    box-shadow:0 -14px 44px rgba(0,0,0,.55),0 18px 50px rgba(0,0,0,.5);
+  }
+  .right:before{content:"";display:block;width:44px;height:5px;border-radius:99px;background:rgba(216,180,254,.55);margin:8px auto 2px}
+  .rightTabs{padding:6px 42px 0 2px;margin:0 -6px;gap:16px}
+  .rightTab{padding:8px 2px;font-size:14px}
+  .sheetClose{top:14px;right:10px;width:34px;height:34px;border-radius:50%}
+  .clipCard{margin:10px 0 8px;padding:7px 9px;border-radius:14px}
+  .clipThumb{width:42px;height:42px;border-radius:10px}
+  .layerRow{gap:8px;margin-bottom:8px}
+  .layerBtn{padding:10px 6px;border-radius:13px;font-size:13px}
+  .durRow{grid-template-columns:20px 58px 1fr 58px;gap:7px;margin-bottom:6px;font-size:13px}
+  .sectionTitle{margin:10px 0 7px;font-size:15px}
+  .propRow{grid-template-columns:70px 1fr;gap:8px;margin-bottom:7px}
+  .propRow.pos{grid-template-columns:62px 50px 50px 1fr;gap:6px}
+  .propRow .diamond{display:none}
+  .propRow label{font-size:13px}
+  .val{width:56px;height:34px;font-size:14px;border-radius:10px;padding:4px}
+  .val.small{width:50px}
+  input[type=range]{height:28px}
+  .audioRow{margin-bottom:7px}
+  .kfBtn{padding:11px;border-radius:13px}
+}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.3.1 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.3.4 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -687,12 +718,17 @@ function toggleMobileSheet(kind){
   const mediaOpen=document.body.classList.contains("mobileMediaOpen");
   const propsOpen=document.body.classList.contains("mobilePropsOpen");
   document.body.classList.remove("mobileMediaOpen","mobilePropsOpen");
-  if(kind==="media"&&!mediaOpen){document.body.classList.add("mobileMediaOpen");setPanelActive(0)}
-  else if(kind==="props"&&!propsOpen){document.body.classList.add("mobilePropsOpen");setPanelActive(7)}
+  if(kind==="media"&&!mediaOpen){document.body.classList.add("mobileMediaOpen");setPanelActive(0);
+    document.querySelector(".left").scrollTop=0}
+  else if(kind==="props"&&!propsOpen){document.body.classList.add("mobilePropsOpen");setPanelActive(7);
+    document.querySelector(".right").scrollTop=0}
   else setPanelActive(0);
 }
 $("mobileBackdrop").onclick=closeMobileSheets;
 document.querySelectorAll("[data-close-sheet]").forEach(b=>b.onclick=closeMobileSheets);
+$("timelineSection").addEventListener("pointerdown",()=>{
+  if(mobileLayout()&&document.body.classList.contains("mobilePropsOpen"))closeMobileSheets();
+});
 
 /* Barra de ferramentas */
 const PANELS=[["🖼","Mídia"],["🎵","Áudio"],["T","Texto"],["☺","Stickers"],["✦","Efeitos"],["⋈","Transições"],["◉","Filtros"],["⚙","Ajustes"]];
@@ -987,29 +1023,16 @@ function applyFilmStyle(film,clip,item){
 }
 
 /* Histórico */
-/* Apagou a midia? A URL so e revogada quando o desfazer/refazer tambem
-   nao precisa mais dela, senao o Ctrl+Z volta com o video quebrado. */
 function cleanupPendingObjectUrls(){
   if(!pendingObjectUrls.size)return;
   const referenced=new Set();
-  const add=item=>{
-    if(!item)return;
-    if(item.src)referenced.add(item.src);
-    if(item.proxySrc)referenced.add(item.proxySrc);
-  };
+  const add=item=>{if(!item)return;if(item.src)referenced.add(item.src);if(item.proxySrc)referenced.add(item.proxySrc)};
   media.forEach(add);
   undoStack.concat(redoStack).forEach(snap=>(snap.media||[]).forEach(add));
-  pendingObjectUrls.forEach(url=>{
-    if(!referenced.has(url)){
-      URL.revokeObjectURL(url);
-      pendingObjectUrls.delete(url);
-    }
-  });
+  pendingObjectUrls.forEach(url=>{if(!referenced.has(url)){URL.revokeObjectURL(url);pendingObjectUrls.delete(url)}});
 }
 function queueMediaObjectUrls(item){
-  [item&&item.src,item&&item.proxySrc].forEach(url=>{
-    if(url&&url.startsWith("blob:"))pendingObjectUrls.add(url);
-  });
+  [item&&item.src,item&&item.proxySrc].forEach(url=>{if(url&&url.startsWith("blob:"))pendingObjectUrls.add(url)});
   cleanupPendingObjectUrls();
 }
 function snapshot(){
@@ -1471,43 +1494,86 @@ function syncPreview(force){
   updatePlayhead();
   updateProxyButton();
 }
-/* Arrastar a camada direto no preview pra posicionar a sobreposicao */
+/* Arrastar a camada no preview: 1 dedo move, 2 dedos pinca e escala */
 let suppressStageClick=false;
+let layerGesture=null;
 $("mediaLayer").addEventListener("dragstart",e=>e.preventDefault());
+$("mediaLayer").addEventListener("gesturestart",e=>e.preventDefault());
 $("mediaLayer").addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
   const wrapEl=e.target.closest(".visualLayer");
   if(!wrapEl)return;
   const clip=clipAt(wrapEl.dataset.track,playheadTime);
   if(!clip||clip.kind==="text"||lockedTracks.has(clip.track))return;
+  if(layerGesture&&layerGesture.clip.id!==clip.id)return;
   e.preventDefault();
-  selectClip(clip,false,false);
-  const pointerId=e.pointerId;
-  try{e.target.setPointerCapture(pointerId)}catch(err){}
-  const t=clipTransform(clip),sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y;
-  const before=snapshot();
-  let moved=false;
-  function onMove(ev){
-    if(ev.pointerId!==pointerId)return;
-    ev.preventDefault();
-    const dx=ev.clientX-sx,dy=ev.clientY-sy;
-    if(!moved&&Math.hypot(dx,dy)<4)return;
-    moved=true;t.x=ox+dx;t.y=oy+dy;applyTransform();
+  try{e.target.setPointerCapture(e.pointerId)}catch(err){}
+  if(!layerGesture){
+    selectClip(clip,false,false);
+    const t=clipTransform(clip);
+    layerGesture={clip:clip,t:t,before:snapshot(),moved:false,
+      pointers:new Map(),sx:e.clientX,sy:e.clientY,ox:t.x,oy:t.y,
+      pinchDist:0,pinchScale:t.scale,pinchCx:0,pinchCy:0,pinchX:t.x,pinchY:t.y,pinchAngle:0,pinchRotation:t.rotation};
   }
-  function onUp(ev){
-    if(ev.pointerId!==pointerId)return;
-    removeEventListener("pointermove",onMove);
-    removeEventListener("pointerup",onUp);
-    removeEventListener("pointercancel",onUp);
-    if(moved){
-      pushHistory(before);
+  layerGesture.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(layerGesture.pointers.size===2){
+    const pts=[...layerGesture.pointers.values()];
+    layerGesture.pinchDist=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+    layerGesture.pinchScale=layerGesture.t.scale;
+    layerGesture.pinchCx=(pts[0].x+pts[1].x)/2;
+    layerGesture.pinchCy=(pts[0].y+pts[1].y)/2;
+    layerGesture.pinchX=layerGesture.t.x;
+    layerGesture.pinchY=layerGesture.t.y;
+    layerGesture.pinchAngle=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x)*180/Math.PI;
+    layerGesture.pinchRotation=layerGesture.t.rotation;
+  }
+});
+addEventListener("pointermove",e=>{
+  const g=layerGesture;
+  if(!g||!g.pointers.has(e.pointerId))return;
+  e.preventDefault();
+  g.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...g.pointers.values()];
+  if(pts.length>=2){
+    const dist=Math.max(1,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+    const cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
+    g.t.scale=clamp(g.pinchScale*dist/g.pinchDist,10,300);
+    g.t.x=g.pinchX+(cx-g.pinchCx);
+    g.t.y=g.pinchY+(cy-g.pinchCy);
+    const angle=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x)*180/Math.PI;
+    let delta=((angle-g.pinchAngle+540)%360)-180;
+    let rotation=((g.pinchRotation+delta+540)%360)-180;
+    [0,90,-90,180,-180].forEach(snap=>{if(Math.abs(rotation-snap)<4)rotation=snap===180||snap===-180?180:snap});
+    g.t.rotation=rotation;
+    g.moved=true;
+    applyTransform();
+  }else{
+    const dx=pts[0].x-g.sx,dy=pts[0].y-g.sy;
+    if(!g.moved&&Math.hypot(dx,dy)<4)return;
+    g.moved=true;g.t.x=g.ox+dx;g.t.y=g.oy+dy;
+    applyTransform();
+  }
+},{passive:false});
+function endLayerGesture(e){
+  const g=layerGesture;
+  if(!g||!g.pointers.has(e.pointerId))return;
+  g.pointers.delete(e.pointerId);
+  if(g.pointers.size===1){
+    const pt=[...g.pointers.values()][0];
+    g.sx=pt.x;g.sy=pt.y;g.ox=g.t.x;g.oy=g.t.y;
+    g.moved=true;
+    return;
+  }
+  if(g.pointers.size===0){
+    layerGesture=null;
+    if(g.moved){
+      pushHistory(g.before);
       suppressStageClick=true;setTimeout(()=>{suppressStageClick=false},80);
     }
   }
-  addEventListener("pointermove",onMove,{passive:false});
-  addEventListener("pointerup",onUp);
-  addEventListener("pointercancel",onUp);
-});
+}
+addEventListener("pointerup",endLayerGesture);
+addEventListener("pointercancel",endLayerGesture);
 function setPlaying(p){
   if(p&&totalDuration()===0)return;
   if(p&&playheadTime>=totalDuration()-0.05)playheadTime=0;
@@ -2456,7 +2522,7 @@ function toggleFullscreen(){
 function saveProject(){
   const name=($("projectName").textContent||"Meu_Edit").trim().replace(/\.[^.]+$/,"")||"Meu_Edit";
   const data={
-    app:"Qirvato Edits",version:"2.3.1",name:name,
+    app:"Qirvato Edits",version:"2.3.4",name:name,
     format:currentFormat,quality:currentQuality,
     transform:transform,volume:volumeState,proxyEnabled:proxyEnabled,
     media:media.map(m=>({id:m.id,name:m.name,kind:m.kind,dur:m.dur,
@@ -2474,9 +2540,7 @@ function saveProject(){
 }
 
 /* Nome do projeto: Enter confirma, sem quebrar linha */
-$("projectName").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}
-});
+$("projectName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}});
 $("projectName").addEventListener("paste",e=>{
   e.preventDefault();
   const text=(e.clipboardData.getData("text/plain")||"").replace(/\s+/g," ").trim();
@@ -3047,8 +3111,6 @@ function ensureRecorderAudio(){
   return recorderAudioDest.stream;
 }
 async function exportWithRecorder(){
-  /* O recorder grava o preview: forca o original aqui tambem, pra o som
-     vir dos videos das camadas e nao depender do audio do proxy. */
   const wasOriginalMedia=useOriginalMedia;
   useOriginalMedia=true;
   displayedVisualId=null;displayedProxyAudioId=null;
@@ -3093,9 +3155,7 @@ async function exportWithRecorder(){
   const isMp4=mime.includes("mp4");
   downloadBlob(new Blob(parts,{type:mime}),exportFileName(isMp4?"mp4":"webm"));
   if(!isMp4)toast("Teu navegador não exporta MP4, baixei em WebM");
-  }finally{
-    useOriginalMedia=wasOriginalMedia;
-  }
+  }finally{useOriginalMedia=wasOriginalMedia}
 }
 
 applyTransform();
