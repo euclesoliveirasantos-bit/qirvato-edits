@@ -379,7 +379,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.6 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.7 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -2815,5 +2815,8 @@ updateUndoButtons();
 updateProxyButton();
 if(mobileLayout())setTimeout(()=>toast("Toca em Mídia aqui embaixo pra importar 💜",3600),500);
 </script>
+<!-- Vercel Web Analytics: conta visitas, nao mexe no editor -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
