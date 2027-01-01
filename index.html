@@ -376,7 +376,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.3 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.5 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -423,6 +423,8 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
       <div class="colorRow" id="colorRow"><input type="color" id="textColor" value="#ffffff" title="Cor personalizada"></div>
       <div class="textLabel">Tamanho</div>
       <div class="textCtl"><span>A</span><input type="range" id="textSize" min="24" max="160" value="64"><span style="font-size:19px">A</span><b id="textSizeVal">64</b></div>
+      <div class="textLabel">Rotação do texto</div>
+      <div class="textCtl"><span>⟲</span><input type="range" id="textRot" min="-180" max="180" value="0"><span>⟳</span><b id="textRotVal">0°</b></div>
       <div class="textLabel">Estilo</div>
       <div class="styleRow">
         <button class="styleBtn" id="textBold"><b>B</b> Negrito</button>
@@ -493,7 +495,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
       <div class="clipThumb" id="clipThumb">🎬</div>
       <div><b id="selectedName">Nenhum clipe</b><small id="selectedInfo">Importa um vídeo pra começar</small></div>
     </div>
-    <div class="sectionTitle">Transformar <span style="color:var(--muted)" data-soon="Transformar">⌃</span></div>
+    <div class="sectionTitle"><span>Transformar <span id="transformTargetLabel" style="color:var(--purple2)">· Vídeo</span></span><button class="iconBtn" id="resetTransformBtn" title="Zerar escala, posição, rotação e opacidade do alvo">⟲</button></div>
     <div class="propRow"><button class="diamond" title="Keyframe">◆</button><label>Escala</label>
       <div style="display:flex;gap:9px;align-items:center"><input class="val" id="scaleVal" value="100"><input type="range" id="scaleRange" min="10" max="300" value="100"></div>
       <button class="diamond" title="Keyframe">◆</button></div>
@@ -699,6 +701,8 @@ function syncTextPanelFromClip(clip){
   Object.assign(textStyle,{font:clip.font,color:clip.color,size:clip.size,
     bold:!!clip.bold,italic:!!clip.italic,bg:!!clip.bg,outline:!!clip.outline});
   $("textInput").value=clip.text;
+  $("textRot").value=clamp(clip.rotation||0,-180,180);
+  $("textRotVal").textContent=Math.round(clip.rotation||0)+"°";
   refreshTextPanel();
 }
 FONTS.forEach(([name,family])=>{
@@ -715,6 +719,13 @@ FONTS.forEach(([name,family])=>{
 });
 $("textColor").oninput=e=>{textStyle.color=e.target.value;refreshTextPanel();applyTextStyleToSelected()};
 $("textSize").oninput=e=>{textStyle.size=+e.target.value;$("textSizeVal").textContent=textStyle.size;applyTextStyleToSelected()};
+$("textRot").oninput=e=>{
+  const c=selectedTextClip();
+  if(!c){toast("Seleciona o clipe de texto na timeline pra girar ele");e.target.value=0;$("textRotVal").textContent="0°";return}
+  c.rotation=+e.target.value;
+  $("textRotVal").textContent=Math.round(c.rotation)+"°";
+  renderTextOverlay();applyTransform();
+};
 [["textBold","bold"],["textItalic","italic"],["textBg","bg"],["textOutline","outline"]].forEach(([id,key])=>{
   $(id).onclick=()=>{textStyle[key]=!textStyle[key];refreshTextPanel();applyTextStyleToSelected()};
 });
@@ -1919,6 +1930,13 @@ function setVal(id,text){
 function transformTarget(){const c=selectedClip();return c&&c.kind==="text"?c:transform}
 function applyTransform(){
   const t=transformTarget();
+  const sel=selectedClip();
+  const label=$("transformTargetLabel");
+  if(label)label.textContent=sel&&sel.kind==="text"?"· Texto":"· Vídeo";
+  if(sel&&sel.kind==="text"){
+    $("textRot").value=clamp(sel.rotation||0,-180,180);
+    $("textRotVal").textContent=Math.round(sel.rotation||0)+"°";
+  }
   layer.style.transform="translate("+transform.x+"px,"+transform.y+"px) rotate("+transform.rotation+"deg) scale("+(transform.scale/100)+")";
   layer.style.opacity=transform.opacity/100;
   $("scaleRange").value=clamp(t.scale,10,300);
@@ -1936,6 +1954,12 @@ $("scaleRange").oninput=e=>{transformTarget().scale=+e.target.value;applyTransfo
 $("xRange").oninput=e=>{transformTarget().x=+e.target.value;applyTransform()};
 $("rotRange").oninput=e=>{transformTarget().rotation=+e.target.value;applyTransform()};
 $("opRange").oninput=e=>{transformTarget().opacity=+e.target.value;applyTransform()};
+$("resetTransformBtn").onclick=()=>{
+  const t=transformTarget(),sel=selectedClip();
+  Object.assign(t,{scale:100,x:0,y:0,rotation:0,opacity:100});
+  applyTransform();
+  toast(sel&&sel.kind==="text"?"Texto zerado: sem rotação 💜":"Vídeo zerado: sem rotação 💜");
+};
 function bindNumber(id,set,min,max){
   const el=$(id);
   const parse=()=>parseFloat(el.value.replace(",",".").replace(/[^0-9.\-]/g,""));
@@ -2487,7 +2511,7 @@ async function exportWithWebCodecs(){
   setExportProgress(10,"Exportando o vídeo...",w+" × "+h+" · "+fmt(total));
   const bitrate=Math.round(clamp(w*h*fps*0.12,2500000,6000000));
   let config={codec:"avc1.42001f",width:w,height:h,bitrate:bitrate,framerate:fps,
-    hardwareAcceleration:"prefer-hardware",latencyMode:"quality",avc:{format:"avc"}};
+    hardwareAcceleration:"prefer-hardware",latencyMode:"realtime",avc:{format:"avc"}};
   let support=await VideoEncoder.isConfigSupported(config);
   if(!support.supported){
     config={codec:"avc1.42001e",width:w,height:h,bitrate:bitrate,framerate:fps,avc:{format:"avc"}};
@@ -2518,7 +2542,7 @@ async function exportWithWebCodecs(){
        quadro preto enquanto o preview ainda tá buscando o vídeo. */
     const exportEls=new Map();
     const exportStage=document.createElement("div");
-    exportStage.style.cssText="position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1";
+    exportStage.style.cssText="position:fixed;left:0;bottom:0;width:160px;height:90px;overflow:hidden;opacity:.02;pointer-events:none;z-index:0";
     document.body.appendChild(exportStage);
     const visualItems=[...new Map(clips.filter(c=>c.track.startsWith("V")&&c.kind!=="text")
       .map(c=>mediaOf(c)).filter(Boolean).map(m=>[m.id,m])).values()];
@@ -2530,7 +2554,7 @@ async function exportWithWebCodecs(){
       }else{
         const v=document.createElement("video");
         v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.src;
-        v.style.cssText="width:4px;height:4px";
+        v.style.cssText="width:160px;height:90px";
         exportStage.appendChild(v);
         exportEls.set(item.id,v);
         let done=false;const fin=()=>{if(!done){done=true;res()}};
@@ -2557,7 +2581,7 @@ async function exportWithWebCodecs(){
       el.requestVideoFrameCallback(check);
       setTimeout(fin,timeout||300);
     });
-    let currentClipId=null,currentEl=null;
+    let currentClipId=null,currentEl=null,exportSpeed=2.5;
     try{
       for(let frameIndex=0;frameIndex<totalFrames;frameIndex++){
         checkExportCancel();
@@ -2607,7 +2631,7 @@ async function exportWithWebCodecs(){
           duration:Math.round(1000000/fps)});
         encoder.encode(vf,{keyFrame:frameIndex%60===0});
         vf.close();
-        if(frameIndex%5===0||frameIndex===totalFrames-1)
+        if(frameIndex%10===0||frameIndex===totalFrames-1)
           setExportProgress(10+(frameIndex+1)/totalFrames*87,"Exportando o vídeo...",
             fmt(Math.min(frameTime,total))+" de "+fmt(total)+" · "+w+" × "+h);
         while(encoder.encodeQueueSize>10){
