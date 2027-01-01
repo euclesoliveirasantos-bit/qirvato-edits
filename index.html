@@ -196,10 +196,13 @@ kbd{background:#241452;border:1px solid #4c2a8f;border-bottom-width:3px;border-r
 @keyframes exportShimmer{from{background-position:0 0}to{background-position:200% 0}}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .row{touch-action:pan-x pan-y}
+/* V2.2.6: setinha de encurtar com area de dedo maior no mobile */
+.clip,.trim{touch-action:none!important;-webkit-touch-callout:none}
+.trim:after{content:"";position:absolute;top:-6px;bottom:-6px;left:-12px;right:-12px}
+@media(pointer:coarse){.trim{width:28px}.clip.tiny .trim{width:22px}.clip .label{margin-left:33px}.wave{margin-right:33px}}
 .tracksWrap,.gridWrap,.right{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheetClose,.mobileBackdrop{display:none}
 @media(pointer:coarse){
-  .trim{width:24px}.clip .label{margin-left:29px}.wave{margin-right:29px}
   .iconBtn{padding:9px}.remove{width:27px;height:27px;font-size:16px}
 }
 @media(min-width:901px) and (max-width:1100px){
@@ -241,7 +244,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .header button{padding:3px;font-size:11px}.header button:last-child{display:none}
   .ruler{height:26px}.tick{top:5px;font-size:10px}
   .row{height:30px}.clip{top:3px;height:24px}.clipGhost{top:3px;height:24px}
-  .trim{width:24px}.clip .label{margin-left:29px;font-size:11.5px}.wave{margin-right:29px;height:14px}
+  .trim{width:28px}.clip .label{margin-left:33px;font-size:11.5px}.wave{margin-right:33px;height:14px}
   .playhead{top:26px}.playhead:after{top:-26px;left:-8px;width:18px}
   .left,.right{position:fixed;z-index:230;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;flex:none;height:min(64dvh,580px);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.72);transform:translateY(calc(100% + 90px));transition:transform .25s ease}
   .left{padding:12px}.right{padding:0 14px 14px}
@@ -376,7 +379,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.5 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.6 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -1165,6 +1168,8 @@ function startClipPointer(e,clip,el){
 function startTrimPointer(e,clip,el,side){
   if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();e.stopPropagation();
+  const pointerId=e.pointerId,trimEl=e.currentTarget;
+  try{trimEl.setPointerCapture(pointerId)}catch(err){}
   selectClip(clip,false,false);
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   const item=mediaOf(clip);
@@ -1177,9 +1182,14 @@ function startTrimPointer(e,clip,el,side){
   const nextStart=others.filter(c=>c.start>=origEnd-0.001).reduce((mn,c)=>Math.min(mn,c.start),Infinity);
   const minStart=(!item||item.kind==="image")?Math.max(0,prevEnd):Math.max(0,prevEnd,orig.start-orig.offset/speed);
   const maxEnd=(!item||item.kind==="image")?nextStart:Math.min(nextStart,orig.start+((clip.sourceDur||item.dur)-orig.offset)/speed);
-  const startX=e.clientX;
+  let startX=e.clientX;
   el.classList.add("trimming");
   function onMove(ev){
+    if(ev.pointerId!==pointerId)return;
+    ev.preventDefault();
+    const wrap=$("tracksWrap"),wr=wrap.getBoundingClientRect();
+    if(ev.clientX>wr.right-36){const old=wrap.scrollLeft;wrap.scrollLeft+=14;startX-=wrap.scrollLeft-old}
+    else if(ev.clientX<wr.left+36){const old=wrap.scrollLeft;wrap.scrollLeft-=14;startX-=wrap.scrollLeft-old}
     const delta=(ev.clientX-startX)/PX*(ev.shiftKey?0.25:1);
     if(side==="left"){
       const newStart=clamp(orig.start+delta,minStart,origEnd-MIN_CLIP);
@@ -1206,20 +1216,20 @@ function startTrimPointer(e,clip,el,side){
     removeEventListener("pointermove",onMove);
     removeEventListener("pointerup",onUp);
     removeEventListener("pointercancel",onCancel);
+    try{trimEl.releasePointerCapture(pointerId)}catch(err){}
     hideTip();
     el.classList.remove("trimming");
-    if(cancelled){
-      clip.start=orig.start;clip.dur=orig.dur;clip.offset=orig.offset;
-    }else if(Math.abs(clip.start-orig.start)>0.001||Math.abs(clip.dur-orig.dur)>0.001){
+    /* pointercancel no mobile nao desfaz mais o corte ja feito */
+    if(Math.abs(clip.start-orig.start)>0.001||Math.abs(clip.dur-orig.dur)>0.001){
       pushHistory(before);
     }
     playheadTime=clamp(playheadTime,0,totalDuration());
     updateSelectedCard(item,clip);
     renderTimeline();syncPreview(true);
   }
-  function onUp(){finish(false)}
-  function onCancel(){finish(true)}
-  addEventListener("pointermove",onMove);
+  function onUp(ev){if(ev.pointerId===pointerId)finish(false)}
+  function onCancel(ev){if(ev.pointerId===pointerId)finish(true)}
+  addEventListener("pointermove",onMove,{passive:false});
   addEventListener("pointerup",onUp);
   addEventListener("pointercancel",onCancel);
 }
@@ -1407,6 +1417,7 @@ function startPlayheadScrub(e){
 }
 $("playhead").addEventListener("pointerdown",startPlayheadScrub);
 $("ruler").addEventListener("pointerdown",startPlayheadScrub);
+$("rows").addEventListener("contextmenu",e=>e.preventDefault());
 $("rows").addEventListener("pointerdown",e=>{
   if(e.target.closest(".clip"))return;
   startPlayheadScrub(e);
@@ -2509,7 +2520,7 @@ async function exportWithWebCodecs(){
   const audioData=await prepareExportAudio(total);
   checkExportCancel();
   setExportProgress(10,"Exportando o vídeo...",w+" × "+h+" · "+fmt(total));
-  const bitrate=Math.round(clamp(w*h*fps*0.12,2500000,6000000));
+  const bitrate=Math.round(clamp(w*h*fps*0.14,3000000,8000000));
   let config={codec:"avc1.42001f",width:w,height:h,bitrate:bitrate,framerate:fps,
     hardwareAcceleration:"prefer-hardware",latencyMode:"realtime",avc:{format:"avc"}};
   let support=await VideoEncoder.isConfigSupported(config);
@@ -2571,17 +2582,19 @@ async function exportWithWebCodecs(){
       setTimeout(fin,2500);
     });
     const waitPresentedFrame=(el,desired,timeout)=>new Promise(res=>{
-      if(!el.requestVideoFrameCallback){res();return}
+      if(!el.requestVideoFrameCallback||(el.currentTime||0)>=desired-0.02){res();return}
       let done=false;const fin=()=>{if(!done){done=true;res()}};
       const check=(now,meta)=>{
         if(done)return;
-        if(!meta||meta.mediaTime>=desired-0.06)fin();
+        if(!meta||meta.mediaTime>=desired-0.02)fin();
         else el.requestVideoFrameCallback(check);
       };
       el.requestVideoFrameCallback(check);
-      setTimeout(fin,timeout||300);
+      setTimeout(fin,timeout||120);
     });
-    let currentClipId=null,currentEl=null,exportSpeed=2.5;
+    let currentClipId=null,currentEl=null;
+    /* V2.2.6: 2x fazia o video passar do quadro e voltar toda hora (travadinho) */
+    const rateFactor=mobileLayout()?1:1.5;
     try{
       for(let frameIndex=0;frameIndex<totalFrames;frameIndex++){
         checkExportCancel();
@@ -2595,25 +2608,25 @@ async function exportWithWebCodecs(){
           el=exportEls.get(item.id)||null;
           if(item.kind==="video"&&el){
             const desired=(clip.offset||0)+(frameTime-clip.start)*(clip.speed||1);
-            if(clip.id!==currentClipId||el!==currentEl||Math.abs(el.currentTime-desired)>0.18){
+            if(clip.id!==currentClipId||el!==currentEl||Math.abs(el.currentTime-desired)>0.1){
               if(currentEl&&currentEl!==el&&currentEl.pause)currentEl.pause();
               el.pause();
               await seekExportVideo(el,desired);
-              await waitPresentedFrame(el,desired,600);
+              await waitPresentedFrame(el,desired,250);
               checkExportCancel();
-              el.playbackRate=(clip.speed||1)*2;
+              el.playbackRate=(clip.speed||1)*rateFactor;
               const p=el.play();if(p&&p.catch)p.catch(()=>{});
               currentClipId=clip.id;currentEl=el;
             }else{
-              el.playbackRate=(clip.speed||1)*2;
+              el.playbackRate=(clip.speed||1)*rateFactor;
               if(el.paused){const p=el.play();if(p&&p.catch)p.catch(()=>{})}
               const waitStart=performance.now();
-              while(el.currentTime<desired-0.004&&performance.now()-waitStart<160){
+              while(el.currentTime<desired-0.004&&performance.now()-waitStart<120){
                 checkExportCancel();
-                await sleep(3);
+                await sleep(2);
               }
-              if(el.currentTime<desired-0.18)await seekExportVideo(el,desired);
-              await waitPresentedFrame(el,desired,90);
+              if(el.currentTime<desired-0.1)await seekExportVideo(el,desired);
+              await waitPresentedFrame(el,desired,50);
             }
             const readyStart=performance.now();
             while((el.readyState<2||el.seeking)&&performance.now()-readyStart<2000){
@@ -2629,15 +2642,15 @@ async function exportWithWebCodecs(){
         }
         const vf=new VideoFrame(canvas,{timestamp:Math.round(frameTime*1000000),
           duration:Math.round(1000000/fps)});
-        encoder.encode(vf,{keyFrame:frameIndex%60===0});
+        encoder.encode(vf,{keyFrame:frameIndex%30===0});
         vf.close();
         if(frameIndex%10===0||frameIndex===totalFrames-1)
           setExportProgress(10+(frameIndex+1)/totalFrames*87,"Exportando o vídeo...",
             fmt(Math.min(frameTime,total))+" de "+fmt(total)+" · "+w+" × "+h);
-        while(encoder.encodeQueueSize>10){
+        while(encoder.encodeQueueSize>6){
           checkExportCancel();
           if(currentEl&&currentEl.pause)currentEl.pause();
-          await sleep(10);
+          await sleep(8);
         }
         if(frameIndex%30===29)await sleep(0);
       }
