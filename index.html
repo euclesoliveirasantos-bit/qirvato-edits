@@ -80,7 +80,7 @@ button,input,select{font:inherit}button{cursor:pointer;color:inherit}
 .visualLayer{position:absolute;inset:0;transform-origin:center;pointer-events:none}
 #layerV1{z-index:1}#layerV2{z-index:2}#layerV3{z-index:3}
 .visualLayer.selected{outline:2px dashed rgba(232,121,249,.85);outline-offset:-2px}
-.mediaLayer video,.mediaLayer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:auto;cursor:grab;touch-action:none}
+.mediaLayer video,.mediaLayer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .mediaLayer video:active,.mediaLayer img:active{cursor:grabbing}
 .layerRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .layerBtn{background:var(--panel2);border:1.5px solid var(--line2);color:#e9d5ff;border-radius:11px;padding:10px 6px;font-weight:900}
@@ -389,7 +389,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.3.0 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.3.1 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -457,16 +457,16 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
     <div class="stageWrap" id="stageWrap"><div class="stage" id="stage">
       <div class="mediaLayer" id="mediaLayer">
         <div class="visualLayer" id="layerV1" data-track="V1">
-          <video id="previewVideo" playsinline style="display:none"></video>
-          <img id="previewImg" style="display:none" alt="">
+          <video id="previewVideo" draggable="false" playsinline style="display:none"></video>
+          <img id="previewImg" draggable="false" style="display:none" alt="">
         </div>
         <div class="visualLayer" id="layerV2" data-track="V2">
-          <video id="previewVideo2" playsinline style="display:none"></video>
-          <img id="previewImg2" style="display:none" alt="">
+          <video id="previewVideo2" draggable="false" playsinline style="display:none"></video>
+          <img id="previewImg2" draggable="false" style="display:none" alt="">
         </div>
         <div class="visualLayer" id="layerV3" data-track="V3">
-          <video id="previewVideo3" playsinline style="display:none"></video>
-          <img id="previewImg3" style="display:none" alt="">
+          <video id="previewVideo3" draggable="false" playsinline style="display:none"></video>
+          <img id="previewImg3" draggable="false" style="display:none" alt="">
         </div>
       </div>
       <div class="placeholder" id="placeholder"><div>💜 Qirvato Edits<br><small>Importa um vídeo pra começar</small></div></div>
@@ -1473,26 +1473,38 @@ function syncPreview(force){
 }
 /* Arrastar a camada direto no preview pra posicionar a sobreposicao */
 let suppressStageClick=false;
+$("mediaLayer").addEventListener("dragstart",e=>e.preventDefault());
 $("mediaLayer").addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button!==0)return;
   const wrapEl=e.target.closest(".visualLayer");
   if(!wrapEl)return;
   const clip=clipAt(wrapEl.dataset.track,playheadTime);
   if(!clip||clip.kind==="text"||lockedTracks.has(clip.track))return;
+  e.preventDefault();
   selectClip(clip,false,false);
+  const pointerId=e.pointerId;
+  try{e.target.setPointerCapture(pointerId)}catch(err){}
   const t=clipTransform(clip),sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y;
+  const before=snapshot();
   let moved=false;
   function onMove(ev){
+    if(ev.pointerId!==pointerId)return;
+    ev.preventDefault();
     const dx=ev.clientX-sx,dy=ev.clientY-sy;
     if(!moved&&Math.hypot(dx,dy)<4)return;
     moved=true;t.x=ox+dx;t.y=oy+dy;applyTransform();
   }
-  function onUp(){
+  function onUp(ev){
+    if(ev.pointerId!==pointerId)return;
     removeEventListener("pointermove",onMove);
     removeEventListener("pointerup",onUp);
     removeEventListener("pointercancel",onUp);
-    if(moved){suppressStageClick=true;setTimeout(()=>{suppressStageClick=false},80)}
+    if(moved){
+      pushHistory(before);
+      suppressStageClick=true;setTimeout(()=>{suppressStageClick=false},80);
+    }
   }
-  addEventListener("pointermove",onMove);
+  addEventListener("pointermove",onMove,{passive:false});
   addEventListener("pointerup",onUp);
   addEventListener("pointercancel",onUp);
 });
@@ -2444,7 +2456,7 @@ function toggleFullscreen(){
 function saveProject(){
   const name=($("projectName").textContent||"Meu_Edit").trim().replace(/\.[^.]+$/,"")||"Meu_Edit";
   const data={
-    app:"Qirvato Edits",version:"2.3.0",name:name,
+    app:"Qirvato Edits",version:"2.3.1",name:name,
     format:currentFormat,quality:currentQuality,
     transform:transform,volume:volumeState,proxyEnabled:proxyEnabled,
     media:media.map(m=>({id:m.id,name:m.name,kind:m.kind,dur:m.dur,
