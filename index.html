@@ -376,7 +376,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.1 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.2.3 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -955,7 +955,7 @@ function updateSelectedCard(item,clip){
   }
   if(!item){
     $("selectedName").textContent="Nenhum clipe";
-    $("selectedInfo").textContent="Importa um vídeo pra começar";
+    $("selectedInfo").textContent=clips.length?"Seleciona um clipe na timeline":"Importa um vídeo pra começar";
     $("clipThumb").textContent="🎬";
     return;
   }
@@ -1291,16 +1291,21 @@ function syncPreview(force){
   }else{
     displayedVisualId=null;
     video.pause();video.style.display="none";img.style.display="none";
-    $("placeholder").style.display="grid";
     const anyAudio=aClip||a2Clip;
-    const key=anyAudio?("audio:"+anyAudio.id):"empty";
-    if(lastPlaceholderKey!==key){
-      lastPlaceholderKey=key;
-      if(anyAudio){
-        $("placeholder").innerHTML="<div>🎵<br><small></small></div>";
-        $("placeholder").querySelector("small").textContent=mediaOf(anyAudio).name;
-      }else{
-        $("placeholder").innerHTML="<div>💜 Qirvato Edits<br><small>Importa um vídeo pra começar</small></div>";
+    if(clips.length&&!anyAudio){
+      $("placeholder").style.display="none";
+      lastPlaceholderKey="hasClips";
+    }else{
+      $("placeholder").style.display="grid";
+      const key=anyAudio?("audio:"+anyAudio.id):"empty";
+      if(lastPlaceholderKey!==key){
+        lastPlaceholderKey=key;
+        if(anyAudio){
+          $("placeholder").innerHTML="<div>🎵<br><small></small></div>";
+          $("placeholder").querySelector("small").textContent=mediaOf(anyAudio).name;
+        }else{
+          $("placeholder").innerHTML="<div>💜 Qirvato Edits<br><small>Importa um vídeo pra começar</small></div>";
+        }
       }
     }
   }
@@ -2266,6 +2271,7 @@ async function startExport(){
   if(exporting)return;
   if(!clips.length||totalDuration()===0){toast("Importa um vídeo primeiro pra exportar");return}
   exporting=true;exportCancel=false;useOriginalMedia=true;
+  const savedPlayhead=playheadTime;
   displayedVisualId=null;displayedProxyAudioId=null;
   setPlaying(false);
   $("exportModal").classList.add("open");
@@ -2294,9 +2300,13 @@ async function startExport(){
   }finally{
     exporting=false;exportRate=1;useOriginalMedia=false;
     displayedVisualId=null;displayedProxyAudioId=null;
-    setPlaying(false);
+    displayedAudioId=null;displayedAudio2Id=null;lastPlaceholderKey=null;
+    playing=false;$("playBtn").textContent="▶";
+    playheadTime=clamp(savedPlayhead,0,totalDuration());
     $("exportModal").classList.remove("open");
+    renderTimeline();
     syncPreview(true);
+    updatePlayhead();
   }
 }
 function exportSize(){
@@ -2507,6 +2517,9 @@ async function exportWithWebCodecs(){
     /* Elementos próprios da exportação, pré-carregados: nada de gravar
        quadro preto enquanto o preview ainda tá buscando o vídeo. */
     const exportEls=new Map();
+    const exportStage=document.createElement("div");
+    exportStage.style.cssText="position:fixed;left:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1";
+    document.body.appendChild(exportStage);
     const visualItems=[...new Map(clips.filter(c=>c.track.startsWith("V")&&c.kind!=="text")
       .map(c=>mediaOf(c)).filter(Boolean).map(m=>[m.id,m])).values()];
     await Promise.all(visualItems.map(item=>new Promise(res=>{
@@ -2517,6 +2530,8 @@ async function exportWithWebCodecs(){
       }else{
         const v=document.createElement("video");
         v.muted=true;v.playsInline=true;v.preload="auto";v.src=item.src;
+        v.style.cssText="width:4px;height:4px";
+        exportStage.appendChild(v);
         exportEls.set(item.id,v);
         let done=false;const fin=()=>{if(!done){done=true;res()}};
         v.oncanplay=fin;v.onerror=fin;setTimeout(fin,6000);
@@ -2530,6 +2545,17 @@ async function exportWithWebCodecs(){
       el.addEventListener("seeked",fin);
       try{el.currentTime=target}catch(err){fin();return}
       setTimeout(fin,2500);
+    });
+    const waitPresentedFrame=(el,desired,timeout)=>new Promise(res=>{
+      if(!el.requestVideoFrameCallback){res();return}
+      let done=false;const fin=()=>{if(!done){done=true;res()}};
+      const check=(now,meta)=>{
+        if(done)return;
+        if(!meta||meta.mediaTime>=desired-0.06)fin();
+        else el.requestVideoFrameCallback(check);
+      };
+      el.requestVideoFrameCallback(check);
+      setTimeout(fin,timeout||300);
     });
     let currentClipId=null,currentEl=null;
     try{
@@ -2549,6 +2575,7 @@ async function exportWithWebCodecs(){
               if(currentEl&&currentEl!==el&&currentEl.pause)currentEl.pause();
               el.pause();
               await seekExportVideo(el,desired);
+              await waitPresentedFrame(el,desired,600);
               checkExportCancel();
               el.playbackRate=(clip.speed||1)*2;
               const p=el.play();if(p&&p.catch)p.catch(()=>{});
@@ -2562,6 +2589,7 @@ async function exportWithWebCodecs(){
                 await sleep(3);
               }
               if(el.currentTime<desired-0.18)await seekExportVideo(el,desired);
+              await waitPresentedFrame(el,desired,90);
             }
             const readyStart=performance.now();
             while((el.readyState<2||el.seeking)&&performance.now()-readyStart<2000){
@@ -2594,6 +2622,7 @@ async function exportWithWebCodecs(){
       throw err;
     }finally{
       exportEls.forEach(el=>{if(el.pause)el.pause()});
+      exportStage.remove();
     }
     exportRate=1;
     setExportProgress(98,"Montando o MP4...","");
