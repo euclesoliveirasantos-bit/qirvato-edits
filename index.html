@@ -459,7 +459,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.4.6 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.4.7 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -1510,9 +1510,9 @@ function updateSelectedCard(item,clip){
   if(clip&&(clip.speed||1)!==1)info+=" · "+(clip.speed).toFixed(2).replace(".",",")+"x";
   if(item.kind==="video"){
     if(item.width&&item.height)info+=" · "+item.width+"×"+item.height;
-    if(item.proxyStatus==="ready")info+=" · Proxy "+item.proxyWidth+"×"+item.proxyHeight;
-    else if(item.proxyStatus==="creating")info+=" · Criando proxy "+Math.round(item.proxyProgress||0)+"%";
-    else if(item.proxyStatus==="waiting")info+=" · Proxy na fila";
+    if(item.proxyStatus==="ready")info+=" · Proxy "+item.proxyWidth+"×"+item.proxyHeight+(proxyEnabled?"":" desligado");
+    else if(item.proxyStatus==="creating")info+=proxyEnabled?" · Criando proxy "+Math.round(item.proxyProgress||0)+"%":" · Proxy pausado";
+    else if(item.proxyStatus==="waiting")info+=proxyEnabled?" · Proxy na fila":" · Proxy pausado";
     else if(item.proxyStatus==="error")info+=" · Proxy deu erro";
     else info+=" · Sem proxy";
   }
@@ -2384,13 +2384,15 @@ function renderMedia(){
       pb.dataset.proxyBadge=item.id;
       pb.textContent=proxyBadgeText(item);
       pb.title=item.proxyStatus==="ready"?"Proxy pronto: "+item.proxyWidth+"×"+item.proxyHeight+(proxyEnabled?", ligado":", desligado")+". Clica pra ligar/desligar.":
+        !proxyEnabled&&(item.proxyStatus==="creating"||item.proxyStatus==="waiting")?"Proxy pausado porque tá desligado. Clica pra ligar.":
         item.proxyStatus==="error"?"Deu erro no proxy. Clica pra tentar de novo.":
         item.proxyStatus==="none"?"Vídeo já é leve. Clica pra criar proxy mesmo assim.":
-        "Criando arquivo proxy leve pro preview";
+        "Criando arquivo proxy leve pro preview. Clica pra desligar.";
       pb.onclick=ev=>{
         ev.stopPropagation();
-        if(item.proxyStatus==="error"||item.proxyStatus==="none")queueProxy(item,true);
-        else if(item.proxyStatus==="ready")toggleProxy();
+        if(item.proxyStatus==="ready"||item.proxyStatus==="creating"||item.proxyStatus==="waiting")toggleProxy();
+        else if(!proxyEnabled)toast("Proxy tá desligado. Liga ele pra criar");
+        else if(item.proxyStatus==="error"||item.proxyStatus==="none")queueProxy(item,true);
       };
       t.appendChild(pb);
     }
@@ -2442,6 +2444,7 @@ function effectiveMediaSrc(item){
 function isUsingProxy(item){return !!item&&effectiveMediaSrc(item)!==item.src}
 function proxyBadgeText(item){
   if(item.proxyStatus==="ready")return proxyEnabled?"Proxy ✓":"Proxy off";
+  if(!proxyEnabled&&(item.proxyStatus==="creating"||item.proxyStatus==="waiting"))return "Proxy pausado";
   if(item.proxyStatus==="creating")return "Proxy "+Math.round(item.proxyProgress||0)+"%";
   if(item.proxyStatus==="waiting")return "Proxy fila";
   if(item.proxyStatus==="error")return "Proxy erro ↻";
@@ -2478,6 +2481,8 @@ function refreshProxySurfaces(){
       if(item.proxyStatus==="ready")
         badge.title="Proxy pronto: "+item.proxyWidth+"×"+item.proxyHeight+
           (proxyEnabled?", ligado":", desligado")+". Clica pra ligar/desligar.";
+      else if(!proxyEnabled&&(item.proxyStatus==="creating"||item.proxyStatus==="waiting"))
+        badge.title="Proxy pausado porque tá desligado. Clica pra ligar.";
     }
   });
   document.querySelectorAll(".clip").forEach(el=>{
@@ -2592,6 +2597,7 @@ async function createProxy(item){
       }
     }
     if(!blob)blob=await createProxyWithRecorder(item,v,pw,ph);
+    if(!proxyEnabled){const e=new Error("proxy desligado");e.cancelled=true;throw e}
     if(!media.some(m=>m.id===item.id))return;
     if(!blob||!blob.size)throw new Error("proxy vazio");
     const proxySrc=URL.createObjectURL(blob);
@@ -2632,6 +2638,7 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
     support=await VideoEncoder.isConfigSupported(config);
     if(!support.supported)throw new Error("H.264 não suportado no proxy");
   }
+  if(!proxyEnabled){const e=new Error("proxy desligado");e.cancelled=true;throw e}
   const chunks=[];let description=null,encodeError=null;
   const encoder=new VideoEncoder({
     output:(chunk,meta)=>{
@@ -2654,6 +2661,10 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
     vf.close();nextFrame++;
   };
   await proxySeekStart(v);
+  if(!proxyEnabled){
+    try{encoder.close()}catch(e){}
+    const e=new Error("proxy desligado");e.cancelled=true;throw e;
+  }
   v.playbackRate=mobileLayout()?2.5:1;
   try{
   await new Promise((resolve,reject)=>{
@@ -2715,8 +2726,16 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
   }
   v.pause();
   while(nextFrame<totalFrames){
+    if(!proxyEnabled){
+      try{encoder.close()}catch(e){}
+      const e=new Error("proxy desligado");e.cancelled=true;throw e;
+    }
     encodeFrame();
     if(encoder.encodeQueueSize>=3)await proxySleep(40);
+  }
+  if(!proxyEnabled){
+    try{encoder.close()}catch(e){}
+    const e=new Error("proxy desligado");e.cancelled=true;throw e;
   }
   await encoder.flush();encoder.close();
   if(encodeError)throw encodeError;
@@ -2738,6 +2757,7 @@ async function createProxyWithRecorder(item,v,pw,ph){
   const stopped=new Promise(r=>recorder.onstop=r);
   v.playbackRate=1;
   await proxySeekStart(v);
+  if(!proxyEnabled){const e=new Error("proxy desligado");e.cancelled=true;throw e}
   ctx.drawImage(v,0,0,pw,ph);
   recorder.start(250);
   const total=isFinite(v.duration)&&v.duration>0?v.duration:item.dur;
@@ -3272,7 +3292,7 @@ function toggleFullscreen(){
 function saveProject(){
   const name=($("projectName").textContent||"Meu_Edit").trim().replace(/\.[^.]+$/,"")||"Meu_Edit";
   const data={
-    app:"Qirvato Edits",version:"2.4.6",name:name,
+    app:"Qirvato Edits",version:"2.4.7",name:name,
     format:currentFormat,quality:currentQuality,
     transform:transform,volume:volumeState,proxyEnabled:proxyEnabled,
     media:media.map(m=>({id:m.id,name:m.name,kind:m.kind,dur:m.dur,
