@@ -166,7 +166,10 @@ input[type=range]{width:100%;accent-color:var(--violet);cursor:pointer}
 .clip.tiny .trim.trimRight:before{border-left-width:5px}
 .clip.tiny .label,.clip.tiny .wave,.clip.tiny .speedBadge{display:none}
 .clip.selected{border-color:#e879f9;box-shadow:0 0 0 2px #a855f7,0 0 0 4px rgba(217,70,239,.35),0 0 22px rgba(168,85,247,.95);z-index:70}
-.clip.dragging{opacity:.95;z-index:80;cursor:grabbing;filter:brightness(1.14);box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 2px #a855f7,0 0 26px rgba(217,70,239,.9)}
+.clip.dragging{opacity:.98;z-index:80;cursor:grabbing;will-change:transform;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 2px #a855f7,0 0 26px rgba(217,70,239,.9)}
+body.clipDragging,body.clipDragging *{cursor:grabbing!important}
+body.clipTrimming,body.clipTrimming *{cursor:ew-resize!important}
+body.clipDragging,body.clipTrimming{user-select:none;-webkit-user-select:none}
 .clip.dragInvalid{border-color:#f87171;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 2px #ef4444,0 0 22px rgba(239,68,68,.8)}
 .clip.trimming{box-shadow:0 0 0 2px #fff,0 0 24px rgba(255,255,255,.85);z-index:70}
 .clipGhost{position:absolute;top:3px;height:26px;border:1.5px dashed rgba(232,121,249,.85);border-radius:8px;background:rgba(168,85,247,.14);pointer-events:none;z-index:1}
@@ -176,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--violet);cursor:pointer}
 .playhead:hover:before,.playhead.scrubbing:before{transform:translateX(-50%) rotate(45deg) scale(1.35);background:#e879f9}
 body.scrubbingPlayhead{cursor:ew-resize!important;user-select:none;-webkit-user-select:none}
 body.scrubbingPlayhead *{cursor:ew-resize!important}
-.trimTip{position:fixed;z-index:250;display:none;pointer-events:none;background:#1e0a3d;border:1px solid #a855f7;color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
+.trimTip{position:fixed;left:0;top:0;will-change:transform;z-index:250;display:none;pointer-events:none;background:#1e0a3d;border:1px solid #a855f7;color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:252px;transform:translateX(-50%) translateY(8px);z-index:300;background:#1e0a3d;border:1px solid #a855f7;color:#fff;border-radius:11px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.18s ease;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .shortcutsModal{position:fixed;inset:0;background:rgba(5,2,12,.74);display:none;place-items:center;z-index:400;padding:16px}
@@ -422,11 +425,41 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
   .clip .trim,.clip.imageClip .trim{width:28px}
   .clip.tiny .trim{width:20px}
 }
+/* V2.4.0: keyframes */
+.kfRow{display:flex;gap:8px;margin-top:4px}
+.kfRow .kfBtn{flex:1}
+.kfBtn.kfDelete{flex:0 0 104px;color:#fda4af}
+.kfBtn:disabled{opacity:.38;cursor:not-allowed}
+.kfHint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:9px}
+.diamond{cursor:pointer;border-radius:6px}
+.diamond.active{color:#fff;text-shadow:0 0 10px #e879f9,0 0 18px #a855f7}
+.kfMarker{position:absolute;top:50%;width:22px;height:22px;margin:0;padding:0;border:0;background:transparent;color:#fde68a;font-size:15px;line-height:22px;text-align:center;transform:translate(-50%,-50%);z-index:35;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;text-shadow:0 1px 3px #000,0 0 8px rgba(250,204,21,.8)}
+.kfMarker:before{content:"◆"}
+.kfMarker.selected{color:#fff;font-size:19px;text-shadow:0 0 6px #e879f9,0 0 14px #d946ef,0 1px 3px #000}
+@media(pointer:coarse){.kfMarker{width:30px;height:30px;line-height:30px;font-size:17px}.kfMarker.selected{font-size:21px}}
+.kfMarker{z-index:70;background:rgba(30,10,61,.78);border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,.65)}
+.kfMarker.selected{background:rgba(112,26,117,.9)}
+/* V2.4.6: video/filmstrip nao entra na area das setinhas */
+.clipFilm{left:20px;right:20px}
+.clip.imageClip .clipFilm{left:24px;right:24px}
+.clip.tiny .clipFilm{left:14px;right:14px}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){
+  .clipFilm,.clip.imageClip .clipFilm{left:28px;right:28px}
+  .clip.tiny .clipFilm{left:20px;right:20px}
+}
+@media(pointer:coarse){
+  .clipFilm,.clip.imageClip .clipFilm{left:28px;right:28px}
+  .clip.tiny .clipFilm{left:22px;right:22px}
+}
+.kfTimelineBtn{display:none;color:#fde68a;font-size:18px;min-width:38px;height:34px;text-shadow:0 0 8px rgba(250,204,21,.55)}
+@media(max-width:900px),(max-height:500px) and (pointer:coarse){.kfTimelineBtn{display:inline-flex;align-items:center;justify-content:center}}
+.kfTimelineBtn.active{background:var(--purple);color:#fff;box-shadow:0 0 12px rgba(168,85,247,.75)}
+.kfTimelineBtn:disabled{opacity:.35;cursor:not-allowed}
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.3.5 beta</em></div>
+  <div class="logo"><div class="logoMark">Q</div>Qirvato&nbsp;<span>Edits</span><em class="beta">V2.4.6 beta</em></div>
   <div class="spacer"></div>
   <div class="project"><button class="back" title="Voltar" data-soon="Voltar">←</button><span id="projectName" contenteditable="true" spellcheck="false">Meu_Edit.mp4</span><span style="color:var(--muted)" data-soon="Projetos">⌄</span></div>
   <div class="saved">☁ Salvo automaticamente</div>
@@ -563,24 +596,25 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
       <input type="range" id="durRange" min="0.5" max="15" step="0.1" value="5">
       <input class="val" id="durVal" value="5,0s"></div>
     <div class="sectionTitle"><span>Transformar <span id="transformTargetLabel" style="color:var(--purple2)">· Vídeo</span></span><button class="iconBtn" id="resetTransformBtn" title="Zerar escala, posição, rotação e opacidade do alvo">⟲</button></div>
-    <div class="propRow"><button class="diamond" title="Keyframe">◆</button><label>Escala</label>
+    <div class="propRow"><button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button><label>Escala</label>
       <div style="display:flex;gap:9px;align-items:center"><input class="val" id="scaleVal" value="100"><input type="range" id="scaleRange" min="10" max="300" value="100"></div>
-      <button class="diamond" title="Keyframe">◆</button></div>
-    <div class="propRow pos"><button class="diamond" title="Keyframe">◆</button><label>Posição</label>
+      <button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button></div>
+    <div class="propRow pos"><button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button><label>Posição</label>
       <input class="val small" id="xVal" value="X 0"><input class="val small" id="yVal" value="Y 0">
       <input type="range" id="xRange" min="-300" max="300" value="0">
-      <button class="diamond" title="Keyframe">◆</button></div>
-    <div class="propRow"><button class="diamond" title="Keyframe">◆</button><label>Rotação</label>
+      <button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button></div>
+    <div class="propRow"><button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button><label>Rotação</label>
       <div style="display:flex;gap:9px;align-items:center"><input class="val" id="rotVal" value="0°"><input type="range" id="rotRange" min="-180" max="180" value="0"></div>
-      <button class="diamond" title="Keyframe">◆</button></div>
-    <div class="propRow"><button class="diamond" title="Keyframe">◆</button><label>Opacidade</label>
+      <button class="diamond" data-kf-group="transform" title="Keyframe de posição, giro e escala">◆</button></div>
+    <div class="propRow"><button class="diamond" data-kf-group="opacity" title="Keyframe de opacidade">◆</button><label>Opacidade</label>
       <div style="display:flex;gap:9px;align-items:center"><input class="val" id="opVal" value="100%"><input type="range" id="opRange" min="0" max="100" value="100"></div>
-      <button class="diamond" title="Keyframe">◆</button></div>
+      <button class="diamond" data-kf-group="opacity" title="Keyframe de opacidade">◆</button></div>
     <div class="sectionTitle">Áudio do Vídeo</div>
     <div class="audioRow"><span>🔊</span><input type="range" id="volRange" min="0" max="100" value="80"><input class="val" id="volVal" value="80%"></div>
     <div class="audioRow speed" title="Velocidade do clipe selecionado: mais rápido encurta o clipe, mais lento estica"><span>⏩</span><input class="val" id="speedVal" value="1,00x"><input type="range" id="speedRange" min="25" max="200" value="100"></div>
     <div class="speedPresets" id="speedPresets"></div>
-    <button class="kfBtn" id="kfBtn">⊕ Adicionar keyframe</button>
+    <div class="kfRow"><button class="kfBtn" id="kfBtn">◆ Adicionar keyframe</button><button class="kfBtn kfDelete" id="kfDeleteBtn" disabled>🗑 Apagar</button></div>
+    <p class="kfHint" id="kfHint">Põe a agulha no clipe, adiciona um keyframe no painel, anda a agulha, adiciona outro e muda o clipe. Ele anima só entre os keyframes; fora desse trecho volta ao normal.</p>
   </aside>
 </main>
 <section class="timeline" id="timelineSection">
@@ -589,6 +623,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
     <button class="iconBtn" id="splitBtn" title="Dividir na agulha (S)">✂️</button>
     <button class="iconBtn" id="duplicateBtn" title="Duplicar clipe (Ctrl+D)">⧉</button>
     <button class="iconBtn" id="deleteClipBtn" title="Apagar clipe selecionado (Delete)">🗑</button>
+    <button class="iconBtn kfTimelineBtn" id="kfTimelineBtn" title="Adicionar keyframe de posição, giro e escala">◆</button>
     <div class="spacer"></div>
     <div class="zoomWrap"><span>−</span><input type="range" id="zoomRange" min="6" max="42" value="18" title="Zoom da timeline (+ / −)"><span>+</span></div>
     <span class="tlTime" id="tlTime">00:00:00</span>
@@ -624,7 +659,7 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
       <div class="shortcutRow">Dividir na agulha <span><kbd>S</kbd> <kbd>Ctrl</kbd>+<kbd>B</kbd></span></div>
       <div class="shortcutRow">Encurtar começo até a agulha <span><kbd>Q</kbd></span></div>
       <div class="shortcutRow">Encurtar fim até a agulha <span><kbd>W</kbd></span></div>
-      <div class="shortcutRow">Apagar clipe <span><kbd>Delete</kbd></span></div>
+      <div class="shortcutRow">Apagar keyframe selecionado / clipe <span><kbd>Delete</kbd></span></div>
       <div class="shortcutRow">Duplicar clipe <span><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
       <div class="shortcutRow">Copiar / recortar / colar <span><kbd>Ctrl</kbd>+<kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd></span></div>
       <div class="shortcutRow">Mover clipe um pouquinho <span><kbd>Alt</kbd>+<kbd>←</kbd> <kbd>→</kbd></span></div>
@@ -652,11 +687,11 @@ body>canvas{position:fixed!important;left:-9999px!important;top:-9999px!importan
 "use strict";
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const fmt=s=>{s=Math.max(0,s||0);return "00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")};
-const fmtShort=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
+const fmt=s=>{s=Math.max(0,s||0);return String(Math.floor(s/3600)).padStart(2,"0")+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0")};
+const fmtShort=s=>{s=Math.max(0,s||0);return s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"):Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
 const newId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const MIN_CLIP=0.1;
-let PX=18,media=[],clips=[],selectedId=null,selectedClipId=null,current=null,filter="all";
+let PX=18,media=[],clips=[],selectedId=null,selectedClipId=null,selectedKeyframe=null,current=null,filter="all";
 let playheadTime=0,playing=false,lastTick=0;
 let displayedVisualId=null,displayedAudioId=null,displayedAudio2Id=null,displayedProxyAudioId=null,lastPlaceholderKey=null;
 let snapOn=true,clipboardClip=null;
@@ -687,10 +722,13 @@ function toast(msg,ms){
 const BETA_MSG="Um passo de cada vez 💜 Ainda estamos na beta, mas vem muita atualização por aí!";
 function betaSoon(){toast(BETA_MSG,3400)}
 function showTip(e,text){
-  const tip=$("trimTip");tip.textContent=text;tip.style.display="block";
-  const maxLeft=Math.max(8,innerWidth-tip.offsetWidth-8);
-  tip.style.left=clamp(e.clientX+14,8,maxLeft)+"px";
-  tip.style.top=Math.max(8,e.clientY-42)+"px";
+  const tip=$("trimTip");
+  if(tip.textContent!==text)tip.textContent=text;
+  tip.style.display="block";
+  const w=Math.min(innerWidth-16,Math.max(90,text.length*7+20));
+  const x=clamp(e.clientX+14,8,Math.max(8,innerWidth-w-8));
+  const y=Math.max(8,e.clientY-42);
+  tip.style.transform="translate3d("+x+"px,"+y+"px,0)";
 }
 function hideTip(){$("trimTip").style.display="none"}
 
@@ -774,55 +812,90 @@ function refreshTextPanel(){
   $("textBg").classList.toggle("active",textStyle.bg);
   $("textOutline").classList.toggle("active",textStyle.outline);
 }
+let textEditBefore=null;
+function beginTextEdit(){
+  const c=selectedTextClip();
+  if(c&&!lockedTracks.has(c.track)&&!textEditBefore)textEditBefore=snapshot();
+}
+function endTextEdit(){
+  if(!textEditBefore)return;
+  const before=textEditBefore;textEditBefore=null;pushHistory(before);
+}
 function applyTextStyleToSelected(){
-  const c=selectedTextClip();if(!c)return;
+  const c=selectedTextClip();if(!c||lockedTracks.has(c.track))return false;
   Object.assign(c,{font:textStyle.font,color:textStyle.color,size:textStyle.size,
     bold:textStyle.bold,italic:textStyle.italic,bg:textStyle.bg,outline:textStyle.outline});
-  renderTextOverlay();renderTimeline();
+  renderTextOverlay();
+  return true;
 }
 function syncTextPanelFromClip(clip){
   if(!clip||clip.kind!=="text")return;
   Object.assign(textStyle,{font:clip.font,color:clip.color,size:clip.size,
     bold:!!clip.bold,italic:!!clip.italic,bg:!!clip.bg,outline:!!clip.outline});
   $("textInput").value=clip.text;
-  $("textRot").value=clamp(clip.rotation||0,-180,180);
-  $("textRotVal").textContent=Math.round(clip.rotation||0)+"°";
+  $("textRot").value=clamp(transformAt(clip,playheadTime).rotation,-180,180);
+  $("textRotVal").textContent=Math.round(transformAt(clip,playheadTime).rotation)+"°";
   refreshTextPanel();
 }
 FONTS.forEach(([name,family])=>{
   const b=document.createElement("button");
   b.className="fontBtn";b.textContent=name;b.dataset.font=family;b.style.fontFamily=family;
-  b.onclick=()=>{textStyle.font=family;refreshTextPanel();applyTextStyleToSelected()};
+  b.onclick=()=>{
+    if(textStyle.font===family)return;
+    beginTextEdit();textStyle.font=family;refreshTextPanel();applyTextStyleToSelected();endTextEdit();
+  };
   $("fontGrid").appendChild(b);
 });
 ["#ffffff","#000000","#facc15","#a855f7","#ec4899","#ef4444","#f97316","#22c55e","#06b6d4","#3b82f6"].forEach(color=>{
   const b=document.createElement("button");
   b.className="swatch";b.dataset.color=color;b.style.background=color;b.title=color;
-  b.onclick=()=>{textStyle.color=color;refreshTextPanel();applyTextStyleToSelected()};
+  b.onclick=()=>{
+    if(textStyle.color.toLowerCase()===color.toLowerCase())return;
+    beginTextEdit();textStyle.color=color;refreshTextPanel();applyTextStyleToSelected();endTextEdit();
+  };
   $("colorRow").insertBefore(b,$("textColor"));
 });
-$("textColor").oninput=e=>{textStyle.color=e.target.value;refreshTextPanel();applyTextStyleToSelected()};
-$("textSize").oninput=e=>{textStyle.size=+e.target.value;$("textSizeVal").textContent=textStyle.size;applyTextStyleToSelected()};
+$("textColor").oninput=e=>{beginTextEdit();textStyle.color=e.target.value;refreshTextPanel();applyTextStyleToSelected()};
+$("textColor").onchange=endTextEdit;
+$("textSize").oninput=e=>{beginTextEdit();textStyle.size=+e.target.value;$("textSizeVal").textContent=textStyle.size;applyTextStyleToSelected()};
+$("textSize").onchange=endTextEdit;
 $("textRot").oninput=e=>{
   const c=selectedTextClip();
   if(!c){toast("Seleciona o clipe de texto na timeline pra girar ele");e.target.value=0;$("textRotVal").textContent="0°";return}
-  c.rotation=+e.target.value;
-  $("textRotVal").textContent=Math.round(c.rotation)+"°";
+  editableTransform(c).rotation=+e.target.value;
+  $("textRotVal").textContent=Math.round(transformAt(c,playheadTime).rotation)+"°";
   renderTextOverlay();applyTransform();
 };
 [["textBold","bold"],["textItalic","italic"],["textBg","bg"],["textOutline","outline"]].forEach(([id,key])=>{
-  $(id).onclick=()=>{textStyle[key]=!textStyle[key];refreshTextPanel();applyTextStyleToSelected()};
+  $(id).onclick=()=>{beginTextEdit();textStyle[key]=!textStyle[key];refreshTextPanel();applyTextStyleToSelected();endTextEdit()};
 });
+$("textInput").addEventListener("focus",beginTextEdit);
+$("textInput").addEventListener("change",endTextEdit);
+$("textInput").addEventListener("blur",endTextEdit);
 $("textInput").addEventListener("input",e=>{
   const c=selectedTextClip();if(!c)return;
-  c.text=e.target.value;renderTextOverlay();renderTimeline();updateSelectedCard(null,c);
+  if(lockedTracks.has(c.track)){
+    e.target.value=c.text;
+    if(!e.target.dataset.lockWarned){e.target.dataset.lockWarned="1";toast("Trilha "+c.track+" tá travada 🔒")}
+    return;
+  }
+  delete e.target.dataset.lockWarned;
+  c.text=e.target.value;renderTextOverlay();updateSelectedCard(null,c);
+  const clipEl=document.querySelector('.clip[data-clip-id="'+c.id+'"]');
+  if(clipEl){
+    const label=clipEl.querySelector(".label");
+    if(label)label.textContent="T "+c.text;
+    clipEl.title=c.text+" · "+fmtShort(c.dur);
+  }
 });
 $("addTextBtn").onclick=()=>{
   const text=$("textInput").value.trim()||"Seu texto";
+  const tracks=["V3","V2","V1"].filter(t=>!lockedTracks.has(t));
+  if(!tracks.length){toast("As trilhas de vídeo tão travadas 🔒");return}
   pushHistory();
   const dur=3,start0=clamp(playheadTime,0,Math.max(0,totalDuration()));
-  let track="V3",start=findGap("V3",start0,dur);
-  for(const t of ["V3","V2","V1"]){
+  let track=tracks[0],start=findGap(track,start0,dur);
+  for(const t of tracks){
     const s=findGap(t,start0,dur);
     if(Math.abs(s-start0)<0.001){track=t;start=s;break}
     if(s<start){track=t;start=s}
@@ -830,19 +903,20 @@ $("addTextBtn").onclick=()=>{
   const clip={id:newId(),kind:"text",mediaId:null,track:track,start:start,dur:dur,
     offset:0,sourceDur:9999,speed:1,text:text,font:textStyle.font,color:textStyle.color,
     size:textStyle.size,bold:textStyle.bold,italic:textStyle.italic,bg:textStyle.bg,
-    outline:textStyle.outline,x:0,y:0,scale:100,rotation:0,opacity:100};
+    outline:textStyle.outline,x:0,y:0,scale:100,rotation:0,opacity:100,keyframes:[]};
   clips.push(clip);
   playheadTime=start;
   closeMobileSheets();
   selectClip(clip,false);
-  renderTimeline();syncPreview(true);
   toast("Texto adicionado na "+track+" 💜 Arrasta ele no preview pra posicionar");
 };
 refreshTextPanel();
 const soon=()=>betaSoon();
 $("exportBtn").onclick=()=>startExport();
-$("kfBtn").onclick=()=>soon("Keyframe");
-document.querySelectorAll(".diamond").forEach(d=>d.onclick=()=>soon("Keyframe"));
+$("kfBtn").onclick=()=>addKeyframeAtPlayhead(mobileLayout()?"opacity":"all");
+$("kfTimelineBtn").onclick=()=>addKeyframeAtPlayhead("transform");
+$("kfDeleteBtn").onclick=()=>{if(!deleteSelectedKeyframe(true))toast("Toca num ◆ da timeline pra selecionar o keyframe")};
+document.querySelectorAll(".diamond").forEach(d=>d.onclick=()=>addKeyframeAtPlayhead(mobileLayout()?(d.dataset.kfGroup||"transform"):"all"));
 document.querySelectorAll("[data-soon]").forEach(b=>b.onclick=()=>soon(b.dataset.soon));
 $("undoBtn").onclick=()=>undo();
 $("redoBtn").onclick=()=>redo();
@@ -909,6 +983,10 @@ function visualClipsAt(t){
   return ["V1","V2","V3"].flatMap(track=>hiddenTracks.has(track)?[]:
     clips.filter(c=>c.track===track&&c.kind!=="text"&&t>=c.start&&t<clipEnd(c)));
 }
+function previewTime(){
+  const total=totalDuration();
+  return total>0&&playheadTime>=total-0.001?Math.max(0,total-0.001):playheadTime;
+}
 function isVisualClip(clip){
   const item=clip&&mediaOf(clip);
   return !!clip&&clip.kind!=="text"&&!!item&&item.kind!=="audio";
@@ -923,10 +1001,314 @@ function clipTransform(clip){
   if(clip.opacity==null)clip.opacity=100;
   return clip;
 }
+/* Keyframes de transformar: escala, posicao, rotacao e opacidade.
+   O tempo do keyframe e local, contado do comeco do clipe. */
+const KF_PROPS=["scale","x","y","rotation","opacity"];
+const KF_TRANSFORM_PROPS=["scale","x","y","rotation"];
+function kfGroupProps(group){return group==="opacity"?["opacity"]:group==="transform"?KF_TRANSFORM_PROPS.slice():KF_PROPS.slice()}
+function cloneKf(kf,extra){
+  const copy=Object.assign({},kf,extra||{});
+  copy.props=(kf.props||KF_PROPS).slice();
+  copy.holdProps=(kf.holdProps||[]).slice();
+  copy.holdAfterProps=(kf.holdAfterProps||[]).slice();
+  return copy;
+}
+let kfRenderQueued=false;
+function keyframesOf(clip){
+  if(!clip)return [];
+  if(!Array.isArray(clip.keyframes))clip.keyframes=[];
+  clip.keyframes.forEach(kf=>{
+    if(!kf.id)kf.id=newId();
+    kf.t=Math.max(0,+kf.t||0);
+    if(!Array.isArray(kf.props)||!kf.props.length)kf.props=KF_PROPS.slice();
+    kf.props=kf.props.filter(prop=>KF_PROPS.indexOf(prop)>=0);
+    if(kf.hold&&!Array.isArray(kf.holdProps))kf.holdProps=kf.props.slice();
+    if(kf.holdAfter&&!Array.isArray(kf.holdAfterProps))kf.holdAfterProps=kf.props.slice();
+    if(!Array.isArray(kf.holdProps))kf.holdProps=[];
+    if(!Array.isArray(kf.holdAfterProps))kf.holdAfterProps=[];
+    if(kf.props.indexOf("scale")>=0&&kf.scale==null)kf.scale=100;
+    if(kf.props.indexOf("x")>=0&&kf.x==null)kf.x=0;
+    if(kf.props.indexOf("y")>=0&&kf.y==null)kf.y=0;
+    if(kf.props.indexOf("rotation")>=0&&kf.rotation==null)kf.rotation=0;
+    if(kf.props.indexOf("opacity")>=0&&kf.opacity==null)kf.opacity=100;
+  });
+  clip.keyframes.sort((a,b)=>a.t-b.t);
+  return clip.keyframes;
+}
+function kfValues(src){
+  return {scale:src.scale==null?100:src.scale,x:src.x||0,y:src.y||0,
+    rotation:src.rotation||0,opacity:src.opacity==null?100:src.opacity};
+}
+function transformAt(clip,atTime){
+  const base=kfValues(clipTransform(clip));
+  const kfs=keyframesOf(clip);
+  if(!kfs.length)return base;
+  const local=clamp((atTime===undefined?playheadTime:atTime)-clip.start,0,clip.dur);
+  const out=Object.assign({},base);
+  KF_PROPS.forEach(prop=>{
+    const list=kfs.filter(kf=>kf.props.indexOf(prop)>=0);
+    if(!list.length)return;
+    const last=list[list.length-1];
+    /* Fora do trecho entre o primeiro e o ultimo keyframe volta ao
+       valor normal do clipe, nao segura o keyframe no video todo. */
+    if(local<list[0].t||local>last.t)return;
+    if(local===list[0].t){out[prop]=list[0][prop];return}
+    if(local===last.t){out[prop]=last[prop];return}
+    for(let i=0;i<list.length-1;i++){
+      const a=list[i],b=list[i+1];
+      if(local<a.t||local>b.t)continue;
+      if((a.holdAfterProps.indexOf(prop)>=0||b.holdProps.indexOf(prop)>=0)&&local<b.t){
+        out[prop]=a[prop];return;
+      }
+      const span=Math.max(0.0001,b.t-a.t);
+      let p=clamp((local-a.t)/span,0,1);
+      p=p*p*(3-2*p);
+      if(prop==="rotation"){
+        const delta=((b.rotation-a.rotation+540)%360)-180;
+        out.rotation=((a.rotation+delta*p+540)%360)-180;
+      }else out[prop]=a[prop]+(b[prop]-a[prop])*p;
+      return;
+    }
+  });
+  return out;
+}
+function keyframeNear(clip,local,tol){
+  tol=tol===undefined?0.04:tol;
+  return keyframesOf(clip).find(kf=>Math.abs(kf.t-local)<=tol)||null;
+}
+function ensureKeyframeAt(clip,local,values,props){
+  local=clamp(local,0,clip.dur);
+  props=props&&props.length?props:KF_PROPS;
+  values=values||transformAt(clip,clip.start+local);
+  let kf=keyframeNear(clip,local,0.04);
+  if(kf){
+    const added=[];
+    props.forEach(prop=>{
+      if(kf.props.indexOf(prop)<0){kf.props.push(prop);kf[prop]=values[prop];added.push(prop)}
+    });
+    return {kf:kf,created:false,added:added};
+  }
+  kf={id:newId(),t:local,props:props.slice(),holdProps:[],holdAfterProps:[]};
+  props.forEach(prop=>{kf[prop]=values[prop]});
+  clip.keyframes.push(kf);
+  keyframesOf(clip);
+  return {kf:kf,created:true,added:props.slice()};
+}
+function queueKeyframeRender(){
+  if(kfRenderQueued)return;
+  kfRenderQueued=true;
+  requestAnimationFrame(()=>{kfRenderQueued=false;renderTimeline();syncKeyframeUI()});
+}
+/* Ler mostra o valor animado na agulha. Escrever grava no keyframe da
+   agulha, criando um ali se o clipe ja tiver keyframes. */
+function editableTransform(clip){
+  clipTransform(clip);
+  return new Proxy({},{
+    get:function(_,prop){
+      if(KF_PROPS.indexOf(prop)>=0)return transformAt(clip,playheadTime)[prop];
+      return clip[prop];
+    },
+    set:function(_,prop,value){
+      if(lockedTracks.has(clip.track))return true;
+      const kfs=keyframesOf(clip);
+      if(KF_PROPS.indexOf(prop)>=0&&kfs.length){
+        /* Desktop: keyframe normal do painel, tudo junto. Mobile:
+           transformar separado da opacidade. Se o clipe ja tem algum
+           keyframe, mexer grava keyframe em vez de mudar o clipe todo. */
+        const group=mobileLayout()?(prop==="opacity"?["opacity"]:KF_TRANSFORM_PROPS):KF_PROPS;
+        const groupKfs=kfs.filter(kf=>group.some(p=>kf.props.indexOf(p)>=0));
+        const local=clamp(playheadTime-clip.start,0,clip.dur);
+        const beforeFirst=groupKfs.length&&local<groupKfs[0].t-0.04;
+        const afterLast=groupKfs.length&&local>groupKfs[groupKfs.length-1].t+0.04;
+        const made=ensureKeyframeAt(clip,local,null,group);
+        if(made.added.length&&afterLast)
+          group.forEach(p=>{if(made.kf.holdProps.indexOf(p)<0)made.kf.holdProps.push(p)});
+        if(made.added.length&&beforeFirst)
+          group.forEach(p=>{if(made.kf.holdAfterProps.indexOf(p)<0)made.kf.holdAfterProps.push(p)});
+        made.kf[prop]=value;
+        selectedKeyframe={clipId:clip.id,id:made.kf.id};
+        if(made.created||made.added.length)queueKeyframeRender();
+      }else clip[prop]=value;
+      return true;
+    }
+  });
+}
+function selectedKeyframeObj(){
+  if(!selectedKeyframe)return null;
+  const clip=clips.find(c=>c.id===selectedKeyframe.clipId);
+  if(!clip)return null;
+  const kf=keyframesOf(clip).find(k=>k.id===selectedKeyframe.id);
+  return kf?{clip:clip,kf:kf}:null;
+}
+function syncKeyframeUI(){
+  const btn=$("kfBtn"),del=$("kfDeleteBtn");
+  if(!btn||!del)return;
+  const clip=selectedClip();
+  const can=!!clip&&(clip.kind==="text"||isVisualClip(clip));
+  const local=can?playheadTime-clip.start:-1;
+  const at=can&&local>=-0.04&&local<=clip.dur+0.04?keyframeNear(clip,clamp(local,0,clip.dur)):null;
+  const sel=selectedKeyframeObj();
+  const atTransform=!!at&&KF_TRANSFORM_PROPS.some(prop=>at.props.indexOf(prop)>=0);
+  const atOpacity=!!at&&at.props.indexOf("opacity")>=0;
+  const mobile=mobileLayout();
+  btn.disabled=!can;
+  btn.textContent=mobile?(atOpacity?"◆ Opacidade aqui":"◆ Keyframe opacidade"):
+    (at?"◆ Keyframe aqui":"◆ Adicionar keyframe");
+  del.disabled=!sel&&!at;
+  const tlBtn=$("kfTimelineBtn");
+  if(tlBtn){tlBtn.disabled=!can;tlBtn.classList.toggle("active",atTransform)}
+  document.querySelectorAll(".diamond").forEach(d=>
+    d.classList.toggle("active",mobile?(d.dataset.kfGroup==="opacity"?atOpacity:atTransform):!!at));
+  const hint=$("kfHint");
+  if(hint){
+    const count=can?keyframesOf(clip).length:0;
+    hint.textContent=!can?"Seleciona um vídeo, imagem ou texto pra animar com keyframes.":
+      count?count+(count===1?" keyframe neste clipe. ":" keyframes neste clipe. ")+
+        "Ele anima só entre um keyframe e outro; antes do primeiro e depois do último volta ao normal. Pra segurar até o fim ou sair suave, põe outro ◆ mais pra frente. Toca num ◆ pra selecionar, arrasta pra mover, Delete apaga.":
+        mobile?"Posição, giro e escala: usa o ◆ do lado da timeline. Opacidade: usa o botão aqui dos Ajustes. Ele anima só entre os keyframes; fora desse trecho volta ao normal.":
+        "Põe a agulha no clipe, adiciona um keyframe no painel, anda a agulha, adiciona outro e muda escala, posição, rotação ou opacidade. Ele anima só entre os keyframes; fora desse trecho volta ao normal.";
+  }
+}
+function addKeyframeAtPlayhead(group){
+  const clip=selectedClip();
+  if(!clip||!(clip.kind==="text"||isVisualClip(clip))){
+    toast("Seleciona um vídeo, imagem ou texto primeiro");return;
+  }
+  if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
+  const local=playheadTime-clip.start;
+  if(local<-0.001||local>clip.dur+0.001){
+    toast("Põe a agulha dentro do clipe pra adicionar o keyframe");return;
+  }
+  const props=kfGroupProps(group);
+  const existing=keyframeNear(clip,clamp(local,0,clip.dur));
+  if(existing&&props.every(prop=>existing.props.indexOf(prop)>=0)){
+    selectedKeyframe={clipId:clip.id,id:existing.id};
+    renderTimeline();syncKeyframeUI();
+    toast(group==="opacity"?"Já tem keyframe de opacidade aqui ◆ Muda a opacidade":
+      group==="transform"?"Já tem keyframe aqui ◆ Arrasta, pinça ou gira o clipe pra mudar ele":
+      "Já tem keyframe aqui ◆ Muda escala, posição, rotação ou opacidade");
+    return;
+  }
+  pushHistory();
+  const made=ensureKeyframeAt(clip,clamp(local,0,clip.dur),null,props);
+  selectedKeyframe={clipId:clip.id,id:made.kf.id};
+  renderTimeline();syncPreview(true);applyTransform();
+  toast(group==="opacity"?"Keyframe de opacidade adicionado ◆ Anda a agulha, adiciona outro e muda a opacidade":
+    group==="transform"?"Keyframe adicionado ◆ Anda a agulha, adiciona outro e arrasta, pinça ou gira pra animar":
+    "Keyframe adicionado ◆ Anda a agulha, adiciona outro e muda o clipe pra animar");
+}
+function deleteSelectedKeyframe(allowAtPlayhead){
+  let target=selectedKeyframeObj();
+  if(!target&&allowAtPlayhead){
+    const clip=selectedClip();
+    if(clip&&(clip.kind==="text"||isVisualClip(clip))){
+      const local=playheadTime-clip.start;
+      const kf=local>=-0.04&&local<=clip.dur+0.04?
+        keyframeNear(clip,clamp(local,0,clip.dur)):null;
+      if(kf)target={clip:clip,kf:kf};
+    }
+  }
+  if(!target)return false;
+  if(lockedTracks.has(target.clip.track)){
+    toast("Trilha "+target.clip.track+" tá travada 🔒");return true;
+  }
+  pushHistory();
+  const removed=target.kf;
+  target.clip.keyframes=keyframesOf(target.clip).filter(k=>k.id!==removed.id);
+  selectedKeyframe=null;
+  renderTimeline();syncPreview(true);applyTransform();
+  toast("Keyframe apagado ◆");
+  return true;
+}
+function cloneKeyframes(clip,offset){
+  offset=offset||0;
+  return keyframesOf(clip).map(kf=>cloneKf(kf,{id:newId(),t:kf.t+offset}));
+}
+function splitKeyframes(clip,cutLocal){
+  const kfs=keyframesOf(clip);
+  if(!kfs.length)return [[],[]];
+  const boundary=transformAt(clip,clip.start+cutLocal);
+  /* So cria keyframe na emenda das propriedades que estao animando
+     no corte. Cortar antes/depois do trecho nao inventa animacao. */
+  const boundaryProps=KF_PROPS.filter(prop=>{
+    const list=kfs.filter(k=>k.props.indexOf(prop)>=0);
+    return list.length&&cutLocal>=list[0].t-0.001&&
+      cutLocal<=list[list.length-1].t+0.001;
+  });
+  const left=kfs.filter(k=>k.t<cutLocal-0.001)
+    .map(k=>cloneKf(k,{id:newId()}));
+  const right=kfs.filter(k=>k.t>cutLocal+0.001)
+    .map(k=>cloneKf(k,{id:newId(),t:k.t-cutLocal}));
+  if(boundaryProps.length){
+    left.push(Object.assign({id:newId(),t:cutLocal,props:boundaryProps.slice(),holdProps:[],holdAfterProps:[]},boundary));
+    right.unshift(Object.assign({id:newId(),t:0,props:boundaryProps.slice(),holdProps:[],holdAfterProps:[]},boundary));
+  }
+  return [left,right];
+}
+function startKeyframePointer(e,clip,kf,marker){
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();
+  selectClip(clip,false,false,true);
+  selectedKeyframe={clipId:clip.id,id:kf.id};
+  playheadTime=clip.start+kf.t;
+  document.querySelectorAll(".kfMarker").forEach(m=>
+    m.classList.toggle("selected",m===marker));
+  syncPreview(true);applyTransform();
+  if(lockedTracks.has(clip.track))return;
+  const pointerId=e.pointerId,startX=e.clientX,origT=kf.t;
+  let before=null;
+  const others=keyframesOf(clip).filter(k=>k.id!==kf.id);
+  const prev=others.filter(k=>k.t<origT).reduce((mx,k)=>Math.max(mx,k.t),-0.01);
+  const next=others.filter(k=>k.t>origT).reduce((mn,k)=>Math.min(mn,k.t),clip.dur+0.01);
+  let moved=false,pending=null,raf=0,finished=false;
+  try{marker.setPointerCapture(pointerId)}catch(err){}
+  document.body.classList.add("clipTrimming");
+  function processMove(ev){
+    const dx=ev.clientX-startX;
+    if(!moved&&Math.abs(dx)<3)return;
+    if(!moved){moved=true;before=snapshot()}
+    kf.t=clamp(origT+dx/PX,Math.max(0,prev+0.01),Math.min(clip.dur,next-0.01));
+    marker.style.left=kfMarkerLeft(clip,kf)+"px";
+    playheadTime=clip.start+kf.t;
+    syncPreview(true);applyTransform();
+  }
+  function onMove(ev){
+    if(ev.pointerId!==pointerId)return;
+    ev.preventDefault();
+    pending={clientX:ev.clientX};
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{
+      raf=0;
+      const p=pending;pending=null;
+      if(p&&!finished)processMove(p);
+    });
+  }
+  function finish(ev){
+    if(ev.pointerId!==pointerId||finished)return;
+    finished=true;
+    removeEventListener("pointermove",onMove);
+    removeEventListener("pointerup",finish);
+    removeEventListener("pointercancel",finish);
+    try{marker.releasePointerCapture(pointerId)}catch(err){}
+    document.body.classList.remove("clipTrimming");
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(pending){const p=pending;pending=null;processMove(p)}
+    if(moved){
+      keyframesOf(clip);
+      pushHistory(before);
+      marker.title="Keyframe em "+fmt(clip.start+kf.t)+
+        " · toca pra selecionar, arrasta pra mover, Delete apaga";
+      syncPreview(true);applyTransform();
+    }
+  }
+  addEventListener("pointermove",onMove,{passive:false});
+  addEventListener("pointerup",finish);
+  addEventListener("pointercancel",finish);
+}
 /* Subiu pra V2/V3 por cima de outro clipe? Encolhe e vai pro cantinho,
    senao ele cobre a tela inteira e parece que nao sobrepos */
 function maybeOverlayPreset(clip){
-  if(!isVisualClip(clip)||clip._overlayPreset)return false;
+  if(!isVisualClip(clip)||clip._overlayPreset||keyframesOf(clip).length)return false;
   const order=["V1","V2","V3"],idx=order.indexOf(clip.track);
   if(idx<=0)return false;
   const t=clipTransform(clip);
@@ -954,13 +1336,16 @@ function findGap(track,from,dur){
   }
   return candidate;
 }
-function addClip(item){
-  pushHistory();
-  const track=item.kind==="audio"?"A1":"V1";
+function addClip(item,skipHistory){
+  const tracks=item.kind==="audio"?["A1","A2"]:["V1","V2","V3"];
+  const track=tracks.find(t=>!lockedTracks.has(t));
+  if(!track)return null;
+  if(!skipHistory)pushHistory();
   const clip={id:newId(),mediaId:item.id,track:track,start:trackEnd(track),
     dur:item.dur,offset:0,sourceDur:item.kind==="image"?9999:item.dur,speed:1,
-    scale:100,x:0,y:0,rotation:0,opacity:100};
+    scale:100,x:0,y:0,rotation:0,opacity:100,keyframes:[]};
   clips.push(clip);
+  maybeOverlayPreset(clip);
   return clip;
 }
 
@@ -999,6 +1384,7 @@ function makeThumbStrip(item){
         ctx.drawImage(v,i*fw+(fw-dw)/2,(fh-dh)/2,dw,dh);
         ctx.restore();
       }
+      if(!media.some(m=>m.id===item.id)){thumbStrips.delete(item.id);return}
       thumbStrips.set(item.id,canvas.toDataURL("image/jpeg",0.72));
       renderTimeline();
     }catch(err){
@@ -1008,21 +1394,29 @@ function makeThumbStrip(item){
 }
 function applyFilmStyle(film,clip,item){
   if(item.kind==="image"){
-    film.style.backgroundImage='linear-gradient(rgba(76,29,149,.22),rgba(76,29,149,.22)),url("'+item.src+'")';
-    film.style.backgroundRepeat="repeat-x";
-    film.style.backgroundSize="auto 100%";
-    film.style.backgroundPosition="left center";
+    const key="image|"+item.id+"|"+(item.src?item.src.length:0);
+    if(film._filmKey!==key){
+      film._filmKey=key;
+      film.style.backgroundImage='linear-gradient(rgba(76,29,149,.22),rgba(76,29,149,.22)),url("'+item.src+'")';
+      film.style.backgroundRepeat="repeat-x";
+      film.style.backgroundSize="auto 100%";
+      film.style.backgroundPosition="left center";
+    }
     return;
   }
   const strip=thumbStrips.get(item.id);
   if(strip&&strip!=="loading"){
+    const key="strip|"+item.id+"|"+strip.length;
+    if(film._filmKey!==key){
+      film._filmKey=key;
+      film.style.backgroundImage='linear-gradient(rgba(76,29,149,.18),rgba(76,29,149,.18)),url("'+strip+'")';
+      film.style.backgroundRepeat="no-repeat";
+    }
     const sourceDur=clip.sourceDur||item.dur;
     const seg=Math.max(0.01,clip.dur*(clip.speed||1));
     const sizePct=sourceDur/seg*100;
     const denom=sourceDur-seg;
     const posPct=denom>0.01?clamp((clip.offset||0)/denom*100,0,100):0;
-    film.style.backgroundImage='linear-gradient(rgba(76,29,149,.18),rgba(76,29,149,.18)),url("'+strip+'")';
-    film.style.backgroundRepeat="no-repeat";
     film.style.backgroundSize=sizePct+"% 100%";
     film.style.backgroundPosition=posPct+"% center";
   }
@@ -1058,12 +1452,13 @@ function updateUndoButtons(){
   $("redoBtn").disabled=!redoStack.length;
 }
 function restore(snap){
-  media=snap.media;clips=snap.clips;
+  media=snap.media;clips=snap.clips;selectedKeyframe=null;
   selectedClipId=snap.selectedClipId;
   playheadTime=clamp(snap.playheadTime||0,0,totalDuration());
   displayedVisualId=null;displayedAudioId=null;displayedAudio2Id=null;displayedProxyAudioId=null;lastPlaceholderKey=null;
   media.forEach(item=>{
     if(item.kind!=="video")return;
+    if(!thumbStrips.has(item.id))makeThumbStrip(item);
     if(item.proxySrc)item.proxyStatus="ready";
     else if((item.proxyStatus==="creating"||item.proxyStatus==="waiting")&&
       proxyGeneratingId!==item.id&&!proxyQueue.includes(item.id)){
@@ -1076,6 +1471,8 @@ function restore(snap){
   selectedId=current?current.id:null;
   if(!clip)selectedClipId=null;
   updateSelectedCard(current,clip);
+  syncTextPanelFromClip(clip);
+  applyTransform();
   if(totalDuration()===0&&playing)setPlaying(false);
   renderMedia();renderTimeline();syncPreview(true);updateUndoButtons();syncSpeedUI();
   cleanupPendingObjectUrls();
@@ -1096,13 +1493,15 @@ function updateSelectedCard(item,clip){
   if(clip&&clip.kind==="text"){
     $("selectedName").textContent=clip.text||"Texto";
     $("selectedInfo").textContent="Texto · "+clip.track+" · "+fmtShort(clip.dur);
-    $("clipThumb").textContent="T";
+    const ct=$("clipThumb");
+    if(ct.dataset.thumbKey!=="text"){ct.dataset.thumbKey="text";ct.textContent="T"}
     return;
   }
   if(!item){
     $("selectedName").textContent="Nenhum clipe";
     $("selectedInfo").textContent=clips.length?"Seleciona um clipe na timeline":"Importa um vídeo pra começar";
-    $("clipThumb").textContent="🎬";
+    const ct=$("clipThumb");
+    if(ct.dataset.thumbKey!=="none"){ct.dataset.thumbKey="none";ct.textContent="🎬"}
     return;
   }
   $("selectedName").textContent=item.name;
@@ -1118,12 +1517,25 @@ function updateSelectedCard(item,clip){
     else info+=" · Sem proxy";
   }
   $("selectedInfo").textContent=info;
-  const ct=$("clipThumb");ct.innerHTML="";
-  if(item.kind==="video"){const v=document.createElement("video");v.src=effectiveMediaSrc(item);v.muted=true;v.preload="metadata";ct.appendChild(v)}
-  else if(item.kind==="image"){const i=document.createElement("img");i.src=item.src;ct.appendChild(i)}
-  else ct.textContent="🎵";
+  const ct=$("clipThumb");
+  const thumbSrc=item.kind==="video"?effectiveMediaSrc(item):item.kind==="image"?item.src:"";
+  const thumbKey=item.id+"|"+item.kind+"|"+(isUsingProxy(item)?"proxy":"orig")+"|"+(thumbSrc?thumbSrc.length:0)+"|"+(item.proxyStatus||"");
+  if(ct.dataset.thumbKey!==thumbKey){
+    ct.dataset.thumbKey=thumbKey;ct.innerHTML="";
+    if(item.kind==="video"){const v=document.createElement("video");v.dataset.srcKey=thumbSrc;v.src=thumbSrc;v.muted=true;v.preload="metadata";ct.appendChild(v)}
+    else if(item.kind==="image"){const i=document.createElement("img");i.src=item.src;ct.appendChild(i)}
+    else ct.textContent="🎵";
+  }
 }
-function selectClip(clip,seek,rerender){
+function selectClip(clip,seek,rerender,keepKeyframe){
+  if(clip&&clip.id===selectedClipId&&!seek&&rerender===false){
+    if(!keepKeyframe)selectedKeyframe=null;
+    document.querySelectorAll(".clip").forEach(e=>e.classList.toggle("selected",e.dataset.clipId===selectedClipId));
+    syncMediaSelection();
+    syncKeyframeUI();
+    return;
+  }
+  if(!keepKeyframe)selectedKeyframe=null;
   selectedClipId=clip?clip.id:null;
   current=clip?mediaOf(clip)||null:null;
   selectedId=current?current.id:null;
@@ -1132,7 +1544,7 @@ function selectClip(clip,seek,rerender){
   applyTransform();
   if(rerender===false){
     document.querySelectorAll(".clip").forEach(e=>e.classList.toggle("selected",e.dataset.clipId===selectedClipId));
-    renderMedia();
+    syncMediaSelection();
   }else{
     renderMedia();renderTimeline();
   }
@@ -1149,15 +1561,22 @@ function selectClip(clip,seek,rerender){
 }
 
 /* Timeline */
-function renderTimeline(){
+let rulerTotal=0,rulerPX=0;
+function syncTimelineExtent(force,widthOnly){
   const total=Math.max(35,totalDuration()+5);
   $("tracks").style.width=Math.max($("tracksWrap").clientWidth,total*PX+80)+"px";
+  if(widthOnly)return;
+  if(!force&&total<=rulerTotal+0.01&&PX===rulerPX)return;
+  rulerTotal=total;rulerPX=PX;
   $("ruler").innerHTML="";
   const step=PX>=30?1:PX>=14?5:10;
   for(let s=0;s<=total;s+=step){
     const t=document.createElement("div");t.className="tick";t.style.left=s*PX+"px";t.textContent=fmt(s);
     $("ruler").appendChild(t);
   }
+}
+function renderTimeline(){
+  syncTimelineExtent(true);
   document.querySelectorAll(".row").forEach(r=>{r.innerHTML="";r.style.backgroundSize=(PX*5)+"px 100%"});
   clips.forEach(clip=>{
     const item=mediaOf(clip);if(!item&&clip.kind!=="text")return;
@@ -1174,7 +1593,8 @@ function renderTimeline(){
       const strip=thumbStrips.get(item.id);
       if(item.kind==="video"&&(!strip||strip==="loading")){
         const v=document.createElement("video");
-        v.muted=true;v.playsInline=true;v.preload="metadata";v.src=effectiveMediaSrc(item);
+        v.muted=true;v.playsInline=true;v.preload="metadata";
+        v.dataset.srcKey=effectiveMediaSrc(item);v.src=v.dataset.srcKey;
         v.addEventListener("loadedmetadata",()=>{
           try{v.currentTime=clamp(clip.offset||0,0,Math.max(0,item.dur-0.05))}catch(err){}
         },{once:true});
@@ -1192,15 +1612,63 @@ function renderTimeline(){
     }
     if(item&&item.kind==="audio"){const w=document.createElement("div");w.className="wave";el.appendChild(w)}
     el.appendChild(right);
+    keyframesOf(clip).forEach(kf=>{
+      const marker=document.createElement("button");
+      marker.type="button";marker.className="kfMarker"+
+        (selectedKeyframe&&selectedKeyframe.clipId===clip.id&&selectedKeyframe.id===kf.id?" selected":"");
+      marker.title="Keyframe em "+fmt(clip.start+kf.t)+" · toca pra selecionar, arrasta pra mover, Delete apaga";
+      marker.style.left=kfMarkerLeft(clip,kf)+"px";
+      marker.addEventListener("pointerdown",e=>startKeyframePointer(e,clip,kf,marker));
+      el.appendChild(marker);
+    });
     left.addEventListener("pointerdown",e=>startTrimPointer(e,clip,el,"left"));
     right.addEventListener("pointerdown",e=>startTrimPointer(e,clip,el,"right"));
     el.addEventListener("pointerdown",e=>{
-      if(e.target.closest(".trim"))return;
+      if(e.target.closest(".trim,.kfMarker"))return;
       startClipPointer(e,clip,el);
     });
     row.appendChild(el);
   });
   updatePlayhead();
+}
+function kfMarkerLeft(clip,kf){
+  const w=Math.max(28,clip.dur*PX);
+  return clamp(kf.t*PX,11,Math.max(11,w-11));
+}
+function syncTimelineClipEls(){
+  const els=new Map();
+  document.querySelectorAll(".clip").forEach(el=>els.set(el.dataset.clipId,el));
+  let ok=true;
+  clips.forEach(clip=>{
+    const el=els.get(clip.id);
+    if(!el){ok=false;return}
+    const item=mediaOf(clip);
+    el.style.left=clip.start*PX+"px";
+    el.style.width=Math.max(28,clip.dur*PX)+"px";
+    el.classList.toggle("tiny",clip.dur*PX<64);
+    el.title=(clip.kind==="text"?clip.text:item?item.name:"")+" · "+fmtShort(clip.dur);
+    const film=el.querySelector(".clipFilm");
+    if(film&&item)applyFilmStyle(film,clip,item);
+    let badge=el.querySelector(".speedBadge");
+    if((clip.speed||1)!==1){
+      if(!badge){
+        badge=document.createElement("span");badge.className="speedBadge";
+        const label=el.querySelector(".label");
+        if(label&&label.nextSibling)el.insertBefore(badge,label.nextSibling);
+        else el.appendChild(badge);
+      }
+      badge.textContent=(clip.speed).toFixed(2).replace(".",",")+"x";
+    }else if(badge)badge.remove();
+    const markers=el.querySelectorAll(".kfMarker");
+    keyframesOf(clip).forEach((kf,i)=>{
+      if(markers[i]){
+        markers[i].style.left=kfMarkerLeft(clip,kf)+"px";
+        markers[i].title="Keyframe em "+fmt(clip.start+kf.t)+" · toca pra selecionar, arrasta pra mover, Delete apaga";
+      }
+    });
+  });
+  syncTimelineExtent(false);
+  return ok;
 }
 function updatePlayhead(){
   const d=totalDuration();
@@ -1215,90 +1683,147 @@ function updatePlayhead(){
   }
 }
 
-/* Arrastar clipe */
+/* Arrastar clipe: pointermove pode disparar centenas de vezes por segundo,
+   entao guarda so a posicao mais nova e processa 1x por frame. */
 function startClipPointer(e,clip,el){
   if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();e.stopPropagation();
+  const pointerId=e.pointerId;
   const wasSelected=selectedClipId===clip.id;
   selectClip(clip,!wasSelected,false);
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   const item=mediaOf(clip);
-  const before=snapshot();
   const orig={start:clip.start,track:clip.track};
   const startX=e.clientX,startY=e.clientY;
   const rows=[...document.querySelectorAll(".row")];
   const headers=[...document.querySelectorAll(".header")];
+  const origRowIndex=TRACKS.indexOf(orig.track);
   const rowH=rows[0]?rows[0].offsetHeight:32;
+  const dragToken=(el._dragToken||0)+1;el._dragToken=dragToken;
+  el.style.transition="";el.style.transform="";
   const ghost=document.createElement("div");
   ghost.className="clipGhost";
   ghost.style.left=orig.start*PX+"px";
   ghost.style.width=Math.max(28,clip.dur*PX)+"px";
   el.parentElement.appendChild(ghost);
   el.classList.add("dragging");
-  let moved=false,targetStart=orig.start,targetTrack=orig.track,valid=true;
-  const snapPoints=[0,playheadTime];
-  clips.forEach(c=>{if(c.id!==clip.id){snapPoints.push(c.start);snapPoints.push(clipEnd(c))}});
-  function onMove(ev){
+  document.body.classList.add("clipDragging");
+  try{el.setPointerCapture(pointerId)}catch(err){}
+  let moved=false,targetStart=orig.start,targetTrack=orig.track,targetIndex=origRowIndex;
+  let valid=true,before=null,pending=null,raf=0,finished=false,lastRowState="";
+  const snapCandidates=[0,-clip.dur,playheadTime,playheadTime-clip.dur];
+  const otherByTrack={};
+  clips.forEach(c=>{
+    if(c.id===clip.id)return;
+    snapCandidates.push(c.start,c.start-clip.dur,clipEnd(c),clipEnd(c)-clip.dur);
+    (otherByTrack[c.track]||(otherByTrack[c.track]=[])).push(c);
+  });
+  function processMove(ev){
     const dx=ev.clientX-startX,dy=ev.clientY-startY;
     if(!moved&&Math.hypot(dx,dy)<4)return;
-    moved=true;
+    if(!moved){moved=true;before=snapshot()}
     let rawStart=Math.max(0,orig.start+dx/PX);
     targetStart=rawStart;
     if(snapOn){
       let best=null,bestDist=9;
-      snapPoints.forEach(p=>{
-        [p,p-clip.dur].forEach(candidate=>{
-          const dist=Math.abs(candidate-rawStart)*PX;
-          if(dist<bestDist){bestDist=dist;best=candidate}
-        });
-      });
+      for(let i=0;i<snapCandidates.length;i++){
+        const candidate=snapCandidates[i];
+        const dist=Math.abs(candidate-rawStart)*PX;
+        if(dist<bestDist){bestDist=dist;best=candidate}
+      }
       if(best!==null)targetStart=Math.max(0,best);
     }
-    const origRowIndex=TRACKS.indexOf(orig.track);
-    const targetIndex=clamp(origRowIndex+Math.round(dy/rowH),0,TRACKS.length-1);
+    targetIndex=clamp(origRowIndex+Math.round(dy/rowH),0,TRACKS.length-1);
     targetTrack=TRACKS[targetIndex];
     const compatible=(item&&item.kind==="audio")?targetTrack.startsWith("A"):targetTrack.startsWith("V");
-    valid=compatible&&!lockedTracks.has(targetTrack)&&!overlaps(targetTrack,targetStart,clip.dur,clip.id);
-    el.style.transform="translate("+((targetStart-orig.start)*PX)+"px,"+((targetIndex-origRowIndex)*rowH)+"px)";
-    el.classList.toggle("dragInvalid",!valid);
-    rows.forEach((r,i)=>{
-      r.classList.toggle("dropTarget",i===targetIndex&&valid);
-      r.classList.toggle("dropInvalid",i===targetIndex&&!valid);
-    });
-    headers.forEach((h,i)=>h.classList.toggle("dropTarget",i===targetIndex&&valid));
+    valid=compatible&&!lockedTracks.has(targetTrack)&&
+      !(otherByTrack[targetTrack]||[]).some(c=>
+        targetStart<clipEnd(c)-0.001&&targetStart+clip.dur>c.start+0.001);
+    el.style.transform="translate3d("+((targetStart-orig.start)*PX)+"px,"+
+      ((targetIndex-origRowIndex)*rowH)+"px,0)";
+    const rowState=targetIndex+"|"+valid;
+    if(rowState!==lastRowState){
+      lastRowState=rowState;
+      el.classList.toggle("dragInvalid",!valid);
+      rows.forEach((r,i)=>{
+        r.classList.toggle("dropTarget",i===targetIndex&&valid);
+        r.classList.toggle("dropInvalid",i===targetIndex&&!valid);
+      });
+      headers.forEach((h,i)=>h.classList.toggle("dropTarget",i===targetIndex&&valid));
+    }
     showTip(ev,(valid?"":"🚫 ")+targetTrack+" · "+fmt(targetStart));
   }
+  function schedule(ev){
+    pending={clientX:ev.clientX,clientY:ev.clientY};
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{
+      raf=0;
+      const p=pending;pending=null;
+      if(p&&!finished)processMove(p);
+    });
+  }
+  function onMove(ev){
+    if(ev.pointerId!==pointerId)return;
+    ev.preventDefault();
+    schedule(ev);
+  }
   function finish(cancelled){
+    if(finished)return;
+    finished=true;
     removeEventListener("pointermove",onMove);
     removeEventListener("pointerup",onUp);
     removeEventListener("pointercancel",onCancel);
+    try{el.releasePointerCapture(pointerId)}catch(err){}
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(pending){const p=pending;pending=null;processMove(p)}
     hideTip();
-    rows.forEach(r=>r.classList.remove("dropTarget","dropInvalid"));
-    headers.forEach(h=>h.classList.remove("dropTarget"));
+    document.body.classList.remove("clipDragging");
+    if(lastRowState){
+      rows.forEach(r=>r.classList.remove("dropTarget","dropInvalid"));
+      headers.forEach(h=>h.classList.remove("dropTarget"));
+    }
     if(!moved){ghost.remove();el.classList.remove("dragging");return}
     if(!cancelled&&valid&&(Math.abs(targetStart-orig.start)>0.001||targetTrack!==orig.track)){
       pushHistory(before);
       clip.start=targetStart;clip.track=targetTrack;
       const preset=maybeOverlayPreset(clip);
       ghost.remove();
-      selectClip(clip,false);
+      el.classList.remove("dragging","dragInvalid");
+      el.style.transition="";el.style.transform="";
+      el.style.left=clip.start*PX+"px";
+      rows[targetIndex].appendChild(el);
+      const markers=el.querySelectorAll(".kfMarker");
+      keyframesOf(clip).forEach((kf,i)=>{
+        if(markers[i])markers[i].title="Keyframe em "+fmt(clip.start+kf.t)+
+          " · toca pra selecionar, arrasta pra mover, Delete apaga";
+      });
+      syncTimelineExtent(false);
+      updateSelectedCard(item,clip);
+      applyTransform();
       syncPreview(true);
       if(preset)toast("Sobreposto na "+targetTrack+" 💜 Arrasta ele no preview ou ajusta a escala");
     }else{
-      el.style.transition="transform .18s ease";
-      el.style.transform="translate(0,0)";
       el.classList.remove("dragInvalid");
-      setTimeout(()=>{ghost.remove();renderTimeline();syncPreview(true)},190);
+      el.style.transition="transform .16s ease";
+      el.style.transform="translate3d(0,0,0)";
+      setTimeout(()=>{
+        ghost.remove();
+        if(el._dragToken===dragToken){
+          el.classList.remove("dragging");
+          el.style.transition="";el.style.transform="";
+        }
+      },170);
     }
   }
-  function onUp(){finish(false)}
-  function onCancel(){finish(true)}
-  addEventListener("pointermove",onMove);
+  function onUp(ev){if(ev.pointerId===pointerId)finish(false)}
+  function onCancel(ev){if(ev.pointerId===pointerId)finish(true)}
+  addEventListener("pointermove",onMove,{passive:false});
   addEventListener("pointerup",onUp);
   addEventListener("pointercancel",onCancel);
 }
 
-/* Encurtar pelas setas brancas */
+/* Encurtar pelas setas brancas: 1 processamento por frame, preview sem
+   forcar seek a cada movimento e sem redesenhar a timeline no fim. */
 function startTrimPointer(e,clip,el,side){
   if(e.button!==undefined&&e.button!==0)return;
   e.preventDefault();e.stopPropagation();
@@ -1307,8 +1832,13 @@ function startTrimPointer(e,clip,el,side){
   selectClip(clip,false,false);
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   const item=mediaOf(clip);
-  const before=snapshot();
+  let before=null;
   const orig={start:clip.start,dur:clip.dur,offset:clip.offset||0};
+  const origKfs=keyframesOf(clip).map(kf=>({kf:kf,t:kf.t}));
+  const markers=[...el.querySelectorAll(".kfMarker")];
+  const film=el.querySelector(".clipFilm");
+  const infoEl=$("selectedInfo"),durRange=$("durRange"),durVal=$("durVal");
+  const canDur=clip.kind==="text"||(item&&item.kind==="image");
   const origEnd=orig.start+orig.dur;
   const speed=clip.speed||1;
   const others=clips.filter(c=>c.track===clip.track&&c.id!==clip.id);
@@ -1316,54 +1846,126 @@ function startTrimPointer(e,clip,el,side){
   const nextStart=others.filter(c=>c.start>=origEnd-0.001).reduce((mn,c)=>Math.min(mn,c.start),Infinity);
   const minStart=(!item||item.kind==="image")?Math.max(0,prevEnd):Math.max(0,prevEnd,orig.start-orig.offset/speed);
   const maxEnd=(!item||item.kind==="image")?nextStart:Math.min(nextStart,orig.start+((clip.sourceDur||item.dur)-orig.offset)/speed);
-  let startX=e.clientX;
+  const wrap=$("tracksWrap"),wrapRect=wrap.getBoundingClientRect();
+  let startX=e.clientX,lastEv=null,dirty=false,raf=0,finished=false;
+  let lastLeft="",lastWidth="",lastTiny=null,lastInfo="";
+  el._dragToken=(el._dragToken||0)+1;
+  el.style.transition="";el.style.transform="";
   el.classList.add("trimming");
+  document.body.classList.add("clipTrimming");
+  function atEdge(ev){
+    return !!ev&&(ev.clientX>wrapRect.right-36||ev.clientX<wrapRect.left+36);
+  }
+  function applyTrim(ev,allowScroll){
+    let scrolled=false;
+    if(allowScroll&&atEdge(ev)){
+      const old=wrap.scrollLeft;
+      wrap.scrollLeft+=ev.clientX>wrapRect.right-36?14:-14;
+      const deltaScroll=wrap.scrollLeft-old;
+      if(deltaScroll){startX-=deltaScroll;scrolled=true}
+    }
+    const delta=(ev.clientX-startX)/PX*(ev.shiftKey?0.25:1);
+    let newStart=clip.start,newDur=clip.dur,newOffset=clip.offset||0;
+    if(side==="left"){
+      newStart=clamp(orig.start+delta,minStart,origEnd-MIN_CLIP);
+      newDur=origEnd-newStart;
+      newOffset=(!item||item.kind==="image")?0:orig.offset+(newStart-orig.start)*speed;
+    }else{
+      newDur=clamp(origEnd+delta,orig.start+MIN_CLIP,maxEnd)-orig.start;
+    }
+    const changed=Math.abs(newStart-clip.start)>0.0001||
+      Math.abs(newDur-clip.dur)>0.0001||Math.abs(newOffset-(clip.offset||0))>0.0001;
+    if(changed){
+      if(!before)before=snapshot();
+      clip.start=newStart;clip.dur=newDur;clip.offset=newOffset;
+      origKfs.forEach((o,i)=>{
+        o.kf.t=clamp(o.t-(clip.start-orig.start),0,clip.dur);
+        if(markers[i]){
+          const w=Math.max(28,clip.dur*PX);
+          markers[i].style.left=kfMarkerLeft(clip,o.kf)+"px";
+        }
+      });
+      const left=Math.round(clip.start*PX)+"px";
+      const width=Math.max(28,Math.round(clip.dur*PX))+"px";
+      if(left!==lastLeft){lastLeft=left;el.style.left=left}
+      if(width!==lastWidth){lastWidth=width;el.style.width=width}
+      const tiny=clip.dur*PX<64;
+      if(tiny!==lastTiny){lastTiny=tiny;el.classList.toggle("tiny",tiny)}
+      if(film&&item)applyFilmStyle(film,clip,item);
+      const info=item?
+        (item.kind==="video"?"Vídeo":item.kind==="image"?"Imagem":"Áudio")+
+          " · "+clip.track+" · "+fmtShort(clip.dur)+
+          ((clip.speed||1)!==1?" · "+(clip.speed).toFixed(2).replace(".",",")+"x":""):
+        "Texto · "+clip.track+" · "+fmtShort(clip.dur);
+      if(info!==lastInfo){lastInfo=info;infoEl.textContent=info}
+      if(canDur){
+        durRange.value=clamp(clip.dur,0.5,15);
+        if(document.activeElement!==durVal)
+          durVal.value=clip.dur.toFixed(1).replace(".",",")+"s";
+      }
+      if(clipEnd(clip)>rulerTotal-5)syncTimelineExtent(false,true);
+      if(!playing)syncPreview(false);
+    }
+    showTip(ev,side==="left"?
+      "◀ começo "+fmt(clip.start)+" · duração "+fmtShort(clip.dur):
+      "fim "+fmt(clipEnd(clip))+" ▶ · duração "+fmtShort(clip.dur));
+    return scrolled;
+  }
+  function schedule(){
+    if(raf||finished)return;
+    raf=requestAnimationFrame(processFrame);
+  }
+  function processFrame(){
+    raf=0;
+    if(finished||!lastEv)return;
+    let scrolled=false;
+    if(dirty){dirty=false;scrolled=applyTrim(lastEv,true)}
+    else if(atEdge(lastEv))scrolled=applyTrim(lastEv,true);
+    if(atEdge(lastEv)&&scrolled)schedule();
+  }
   function onMove(ev){
     if(ev.pointerId!==pointerId)return;
     ev.preventDefault();
-    const wrap=$("tracksWrap"),wr=wrap.getBoundingClientRect();
-    if(ev.clientX>wr.right-36){const old=wrap.scrollLeft;wrap.scrollLeft+=14;startX-=wrap.scrollLeft-old}
-    else if(ev.clientX<wr.left+36){const old=wrap.scrollLeft;wrap.scrollLeft-=14;startX-=wrap.scrollLeft-old}
-    const delta=(ev.clientX-startX)/PX*(ev.shiftKey?0.25:1);
-    if(side==="left"){
-      const newStart=clamp(orig.start+delta,minStart,origEnd-MIN_CLIP);
-      clip.start=newStart;
-      clip.dur=origEnd-newStart;
-      clip.offset=(!item||item.kind==="image")?0:orig.offset+(newStart-orig.start)*speed;
-      showTip(ev,"◀ começo "+fmt(newStart)+" · duração "+fmtShort(clip.dur));
-    }else{
-      const newEnd=clamp(origEnd+delta,orig.start+MIN_CLIP,maxEnd);
-      clip.dur=newEnd-orig.start;
-      showTip(ev,"fim "+fmt(newEnd)+" ▶ · duração "+fmtShort(clip.dur));
-    }
-    el.style.left=clip.start*PX+"px";
-    el.style.width=Math.max(28,clip.dur*PX)+"px";
-    el.classList.toggle("tiny",clip.dur*PX<64);
-    const film=el.querySelector(".clipFilm");
-    if(film&&item)applyFilmStyle(film,clip,item);
-    if(item)$("selectedInfo").textContent=(item.kind==="video"?"Vídeo":item.kind==="image"?"Imagem":"Áudio")+
-      " · "+clip.track+" · "+fmtShort(clip.dur)+((clip.speed||1)!==1?" · "+(clip.speed).toFixed(2).replace(".",",")+"x":"");
-    else $("selectedInfo").textContent="Texto · "+clip.track+" · "+fmtShort(clip.dur);
-    syncLayerPanel();
-    syncPreview(!playing);
+    lastEv={clientX:ev.clientX,clientY:ev.clientY,shiftKey:ev.shiftKey};
+    dirty=true;
+    schedule();
   }
-  function finish(cancelled){
+  function finish(){
+    if(finished)return;
+    finished=true;
     removeEventListener("pointermove",onMove);
     removeEventListener("pointerup",onUp);
     removeEventListener("pointercancel",onCancel);
     try{trimEl.releasePointerCapture(pointerId)}catch(err){}
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    if(dirty&&lastEv){dirty=false;applyTrim(lastEv,false)}
     hideTip();
+    document.body.classList.remove("clipTrimming");
     el.classList.remove("trimming");
     /* pointercancel no mobile nao desfaz mais o corte ja feito */
     if(Math.abs(clip.start-orig.start)>0.001||Math.abs(clip.dur-orig.dur)>0.001){
       pushHistory(before);
     }
     playheadTime=clamp(playheadTime,0,totalDuration());
+    el.style.left=clip.start*PX+"px";
+    el.style.width=Math.max(28,clip.dur*PX)+"px";
+    el.classList.toggle("tiny",clip.dur*PX<64);
+    el.title=(clip.kind==="text"?clip.text:item.name)+" · "+fmtShort(clip.dur);
+    keyframesOf(clip).forEach((kf,i)=>{
+      if(!markers[i])return;
+      const w=Math.max(28,clip.dur*PX);
+      markers[i].style.left=kfMarkerLeft(clip,kf)+"px";
+      markers[i].title="Keyframe em "+fmt(clip.start+kf.t)+
+        " · toca pra selecionar, arrasta pra mover, Delete apaga";
+    });
+    if(film&&item)applyFilmStyle(film,clip,item);
+    syncTimelineExtent(false);
     updateSelectedCard(item,clip);
-    renderTimeline();syncPreview(true);
+    syncLayerPanel();
+    syncPreview(true);
   }
-  function onUp(ev){if(ev.pointerId===pointerId)finish(false)}
-  function onCancel(ev){if(ev.pointerId===pointerId)finish(true)}
+  function onUp(ev){if(ev.pointerId===pointerId)finish()}
+  function onCancel(ev){if(ev.pointerId===pointerId)finish()}
   addEventListener("pointermove",onMove,{passive:false});
   addEventListener("pointerup",onUp);
   addEventListener("pointercancel",onCancel);
@@ -1389,7 +1991,7 @@ function renderTextOverlay(){
   const layerEl=$("textLayer");if(!layerEl)return;
   layerEl.innerHTML="";
   const stageH=$("stage").clientHeight||360;
-  textClipsAt(playheadTime).forEach(clip=>{
+  textClipsAt(previewTime()).forEach(clip=>{
     const el=document.createElement("div");
     el.className="textOverlay";el.textContent=clip.text;
     el.style.fontFamily=clip.font;
@@ -1397,17 +1999,35 @@ function renderTextOverlay(){
     el.style.fontWeight=clip.bold?"900":"400";
     el.style.fontStyle=clip.italic?"italic":"normal";
     el.style.color=clip.color;
-    el.style.opacity=clamp((clip.opacity==null?100:clip.opacity)/100,0,1);
-    el.style.transform="translate(calc(-50% + "+(clip.x||0)+"px),calc(-50% + "+(clip.y||0)+"px)) rotate("+(clip.rotation||0)+"deg) scale("+((clip.scale||100)/100)+")";
+    const ct=transformAt(clip,playheadTime);
+    el.style.opacity=clamp(ct.opacity/100,0,1);
+    el.style.transform="translate(calc(-50% + "+ct.x+"px),calc(-50% + "+ct.y+"px)) rotate("+ct.rotation+"deg) scale("+(ct.scale/100)+")";
     if(clip.bg){el.style.background="rgba(10,4,24,.72)";el.style.padding=".18em .45em";el.style.borderRadius=".35em"}
     if(clip.outline)el.style.textShadow="0 2px 0 rgba(0,0,0,.85),2px 0 0 rgba(0,0,0,.85),-2px 0 0 rgba(0,0,0,.85),0 -2px 0 rgba(0,0,0,.85),0 6px 18px rgba(0,0,0,.55)";
     el.addEventListener("pointerdown",e=>{
+      if(e.button!==undefined&&e.button!==0)return;
       e.preventDefault();e.stopPropagation();
       selectClip(clip,false,false);
-      const sx=e.clientX,sy=e.clientY,ox=clip.x||0,oy=clip.y||0;
-      function onMove(ev){clip.x=ox+(ev.clientX-sx);clip.y=oy+(ev.clientY-sy);renderTextOverlay();applyTransform()}
-      function onUp(){removeEventListener("pointermove",onMove);removeEventListener("pointerup",onUp)}
-      addEventListener("pointermove",onMove);addEventListener("pointerup",onUp);
+      if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
+      const tt=editableTransform(clip);
+      const pointerId=e.pointerId,sx=e.clientX,sy=e.clientY,ox=tt.x,oy=tt.y;
+      const before=snapshot();let moved=false;
+      function onMove(ev){
+        if(ev.pointerId!==pointerId)return;
+        if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<3)return;
+        moved=true;
+        tt.x=ox+(ev.clientX-sx);tt.y=oy+(ev.clientY-sy);applyTransform();
+      }
+      function onUp(ev){
+        if(ev.pointerId!==pointerId)return;
+        removeEventListener("pointermove",onMove);
+        removeEventListener("pointerup",onUp);
+        removeEventListener("pointercancel",onUp);
+        if(moved&&(tt.x!==ox||tt.y!==oy))pushHistory(before);
+      }
+      addEventListener("pointermove",onMove);
+      addEventListener("pointerup",onUp);
+      addEventListener("pointercancel",onUp);
     });
     layerEl.appendChild(el);
   });
@@ -1423,7 +2043,7 @@ function syncVisualLayer(track,clip,force){
     slot.wrap.style.display="none";slot.wrap.classList.remove("selected");
     return;
   }
-  const item=mediaOf(clip),offset=sourceTime(clip),t=clipTransform(clip);
+  const item=mediaOf(clip),offset=sourceTime(clip),t=transformAt(clip,playheadTime);
   slot.wrap.style.display="block";
   slot.wrap.style.transform="translate("+t.x+"px,"+t.y+"px) rotate("+t.rotation+"deg) scale("+(t.scale/100)+")";
   slot.wrap.style.opacity=clamp(t.opacity/100,0,1);
@@ -1431,9 +2051,9 @@ function syncVisualLayer(track,clip,force){
   if(item.kind==="video"){
     const src=effectiveMediaSrc(item);
     slot.img.style.display="none";slot.video.style.display="block";
-    if(slot.clipId!==clip.id||slot.video.currentSrc!==src){
+    if(slot.clipId!==clip.id||slot.srcKey!==src){
       slot.clipId=clip.id;
-      if(slot.video.currentSrc!==src){slot.video.src=src;slot.video.load()}
+      if(slot.srcKey!==src){slot.srcKey=src;slot.video.src=src;slot.video.load()}
       if(Math.abs((slot.video.currentTime||0)-offset)>0.04){
         try{slot.video.currentTime=offset}catch(err){}
       }
@@ -1457,12 +2077,12 @@ function syncVisualLayer(track,clip,force){
     slot.video.pause();slot.video.style.display="none";
     slot.proxyAudio.pause();slot.proxyClipId=null;
     slot.img.style.display="block";
-    if(slot.img.src!==item.src)slot.img.src=item.src;
+    if(slot.imgSrcKey!==item.src){slot.imgSrcKey=item.src;slot.img.src=item.src}
     slot.clipId=clip.id;
   }
 }
 function syncPreview(force){
-  const layers=visualClipsAt(playheadTime);
+  const layers=visualClipsAt(previewTime());
   const aClip=hiddenTracks.has("A1")?null:clipAt("A1",playheadTime);
   const a2Clip=hiddenTracks.has("A2")?null:clipAt("A2",playheadTime);
   if(displayedVisualId===null)
@@ -1497,6 +2117,9 @@ function syncPreview(force){
   displayedAudioId=syncAudioTrack(audio,aClip,displayedAudioId,force);
   displayedAudio2Id=syncAudioTrack(audio2,a2Clip,displayedAudio2Id,force);
   renderTextOverlay();
+  const selKf=selectedClip();
+  if(selKf&&keyframesOf(selKf).length)applyTransform();
+  else syncKeyframeUI();
   updatePlayhead();
   updateProxyButton();
 }
@@ -1516,9 +2139,10 @@ $("mediaLayer").addEventListener("pointerdown",e=>{
   try{e.target.setPointerCapture(e.pointerId)}catch(err){}
   if(!layerGesture){
     selectClip(clip,false,false);
-    const t=clipTransform(clip);
+    const t=editableTransform(clip);
     layerGesture={clip:clip,t:t,before:snapshot(),moved:false,
       pointers:new Map(),sx:e.clientX,sy:e.clientY,ox:t.x,oy:t.y,
+      initial:{scale:t.scale,x:t.x,y:t.y,rotation:t.rotation,kfs:keyframesOf(clip).length},
       pinchDist:0,pinchScale:t.scale,pinchCx:0,pinchCy:0,pinchX:t.x,pinchY:t.y,pinchAngle:0,pinchRotation:t.rotation};
   }
   layerGesture.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1572,7 +2196,10 @@ function endLayerGesture(e){
   }
   if(g.pointers.size===0){
     layerGesture=null;
-    if(g.moved){
+    const changed=g.t.scale!==g.initial.scale||g.t.x!==g.initial.x||
+      g.t.y!==g.initial.y||g.t.rotation!==g.initial.rotation||
+      keyframesOf(g.clip).length!==g.initial.kfs;
+    if(g.moved&&changed){
       pushHistory(g.before);
       suppressStageClick=true;setTimeout(()=>{suppressStageClick=false},80);
     }
@@ -1580,17 +2207,20 @@ function endLayerGesture(e){
 }
 addEventListener("pointerup",endLayerGesture);
 addEventListener("pointercancel",endLayerGesture);
+let playTickToken=0;
 function setPlaying(p){
   if(p&&totalDuration()===0)return;
   if(p&&playheadTime>=totalDuration()-0.05)playheadTime=0;
   playing=p;
+  playTickToken++;
+  const token=playTickToken;
   $("playBtn").textContent=p?"⏸":"▶";
   lastTick=performance.now();
   syncPreview(false);
-  if(p)requestAnimationFrame(tick);
+  if(p)requestAnimationFrame(now=>tick(now,token));
 }
-function tick(now){
-  if(!playing)return;
+function tick(now,token){
+  if(!playing||token!==playTickToken)return;
   const dt=Math.min((now-lastTick)/1000,0.1);lastTick=now;
   playheadTime+=dt*exportRate;
   if(playheadTime>=totalDuration()){
@@ -1600,14 +2230,19 @@ function tick(now){
     return;
   }
   syncPreview(false);
-  requestAnimationFrame(tick);
+  requestAnimationFrame(next=>tick(next,token));
 }
 function seekTimeline(t){
   playheadTime=clamp(t,0,totalDuration());
   syncPreview(true);
 }
 function seekBy(d){seekTimeline(playheadTime+d)}
-$("zoomRange").oninput=e=>{PX=+e.target.value;renderTimeline()};
+let timelineRenderRaf=0;
+function queueTimelineRender(){
+  if(timelineRenderRaf)return;
+  timelineRenderRaf=requestAnimationFrame(()=>{timelineRenderRaf=0;renderTimeline()});
+}
+$("zoomRange").oninput=e=>{PX=+e.target.value;queueTimelineRender()};
 
 /* Arrastar a agulha */
 let playheadScrubRaf=0;
@@ -1630,14 +2265,17 @@ function startPlayheadScrub(e){
   pauseAllVisual();audio.pause();audio2.pause();
   document.body.classList.add("scrubbingPlayhead");
   $("playhead").classList.add("scrubbing");
+  const pointerId=e.pointerId;
   movePlayheadTo(timelineTimeFromPointer(e));
   function onMove(ev){
+    if(ev.pointerId!==pointerId)return;
     const wrap=$("tracksWrap"),wr=wrap.getBoundingClientRect();
     if(ev.clientX>wr.right-40)wrap.scrollLeft+=16;
     else if(ev.clientX<wr.left+40)wrap.scrollLeft-=16;
     movePlayheadTo(timelineTimeFromPointer(ev));
   }
   function finish(ev,cancelled){
+    if(ev&&ev.pointerId!==pointerId)return;
     removeEventListener("pointermove",onMove);
     removeEventListener("pointerup",onUp);
     removeEventListener("pointercancel",onCancel);
@@ -1679,12 +2317,14 @@ function probe(src,kind){
   });
 }
 async function importFiles(files){
+  const before=snapshot();
+  let imported=0,skipped=0,lockedOut=false;
   for(const f of files){
     const n=f.name.toLowerCase();
     const kind=f.type.startsWith("video")||/\.(mp4|mov|webm|mkv|m4v)$/.test(n)?"video":
       f.type.startsWith("image")||/\.(png|jpg|jpeg|webp|gif)$/.test(n)?"image":
       f.type.startsWith("audio")||/\.(mp3|wav|ogg|m4a)$/.test(n)?"audio":null;
-    if(!kind)continue;
+    if(!kind){skipped++;continue}
     const src=URL.createObjectURL(f);
     const meta=kind==="image"?await new Promise(res=>{
       const im=new Image();
@@ -1696,13 +2336,19 @@ async function importFiles(files){
       width:meta.width,height:meta.height,fileSize:f.size,
       proxyStatus:kind==="video"?"waiting":"none",proxyProgress:0,
       proxySrc:null,proxyWidth:0,proxyHeight:0,proxySize:0};
-    media.push(item);
-    if(kind!=="audio")setOriginalSize(item);
+    const firstVisual=kind!=="audio"&&!media.some(m=>m.kind!=="audio");
+    media.push(item);imported++;
+    if(firstVisual)setOriginalSize(item);
     makeThumbStrip(item);
-    const clip=addClip(item);
-    if(!selectedClipId)selectClip(clip,true);
+    const clip=addClip(item,true);
+    if(!clip)lockedOut=true;
+    else if(!selectedClipId)selectClip(clip,true);
     queueProxy(item);
   }
+  if(imported)pushHistory(before);
+  if(lockedOut)toast("Trilha travada 🔒 A mídia entrou na lista, mas não foi pra timeline");
+  else if(skipped&&!imported)toast("Esse arquivo não é vídeo, imagem nem áudio 😅");
+  else if(skipped)toast(skipped+(skipped===1?" arquivo ficou de fora":" arquivos ficaram de fora"));
   renderMedia();renderTimeline();syncPreview(true);
   if(mobileLayout())closeMobileSheets();
 }
@@ -1712,6 +2358,10 @@ $("fileInput").onchange=e=>{importFiles([...e.target.files]);e.target.value=""};
 ["dragleave","drop"].forEach(ev=>$("importBox").addEventListener(ev,e=>{e.preventDefault();$("importBox").classList.remove("drag")}));
 $("importBox").addEventListener("drop",e=>importFiles([...e.dataTransfer.files]));
 
+function syncMediaSelection(){
+  document.querySelectorAll(".mediaItem").forEach(el=>
+    el.classList.toggle("sel",el.dataset.mediaId===selectedId));
+}
 function renderMedia(){
   const q=$("topSearch").value.toLowerCase();
   const list=media.filter(m=>(filter==="all"||m.kind===filter)&&m.name.toLowerCase().includes(q));
@@ -1719,8 +2369,9 @@ function renderMedia(){
   list.forEach(item=>{
     const d=document.createElement("div");
     d.className="mediaItem"+(item.id===selectedId?" sel":"");
+    d.dataset.mediaId=item.id;
     const t=document.createElement("div");t.className="thumb";
-    if(item.kind==="video"){const v=document.createElement("video");v.src=effectiveMediaSrc(item);v.muted=true;v.preload="metadata";t.appendChild(v)}
+    if(item.kind==="video"){const v=document.createElement("video");v.dataset.srcKey=effectiveMediaSrc(item);v.src=v.dataset.srcKey;v.muted=true;v.preload="metadata";t.appendChild(v)}
     else if(item.kind==="image"){const i=document.createElement("img");i.src=item.src;t.appendChild(i)}
     else t.textContent="🎵";
     const check=document.createElement("div");check.className="check";check.textContent="✓";t.appendChild(check);
@@ -1732,7 +2383,7 @@ function renderMedia(){
       pb.className="proxyBadge "+(item.proxyStatus||"none");
       pb.dataset.proxyBadge=item.id;
       pb.textContent=proxyBadgeText(item);
-      pb.title=item.proxyStatus==="ready"?"Proxy pronto: "+item.proxyWidth+"×"+item.proxyHeight+". Clica pra ligar/desligar.":
+      pb.title=item.proxyStatus==="ready"?"Proxy pronto: "+item.proxyWidth+"×"+item.proxyHeight+(proxyEnabled?", ligado":", desligado")+". Clica pra ligar/desligar.":
         item.proxyStatus==="error"?"Deu erro no proxy. Clica pra tentar de novo.":
         item.proxyStatus==="none"?"Vídeo já é leve. Clica pra criar proxy mesmo assim.":
         "Criando arquivo proxy leve pro preview";
@@ -1765,6 +2416,8 @@ document.querySelectorAll("#filterTabs .tab").forEach(tab=>{
 function removeMedia(item){
   pushHistory();
   const hadSelected=clips.some(c=>c.id===selectedClipId&&c.mediaId===item.id);
+  if(selectedKeyframe&&clips.some(c=>c.id===selectedKeyframe.clipId&&c.mediaId===item.id))
+    selectedKeyframe=null;
   const qi=proxyQueue.indexOf(item.id);
   if(qi>=0)proxyQueue.splice(qi,1);
   media=media.filter(m=>m.id!==item.id);
@@ -1788,7 +2441,7 @@ function effectiveMediaSrc(item){
 }
 function isUsingProxy(item){return !!item&&effectiveMediaSrc(item)!==item.src}
 function proxyBadgeText(item){
-  if(item.proxyStatus==="ready")return "Proxy ✓";
+  if(item.proxyStatus==="ready")return proxyEnabled?"Proxy ✓":"Proxy off";
   if(item.proxyStatus==="creating")return "Proxy "+Math.round(item.proxyProgress||0)+"%";
   if(item.proxyStatus==="waiting")return "Proxy fila";
   if(item.proxyStatus==="error")return "Proxy erro ↻";
@@ -1796,7 +2449,7 @@ function proxyBadgeText(item){
 }
 function updateProxyButton(){
   const btn=$("proxyBtn");if(!btn)return;
-  const items=visualClipsAt(playheadTime).map(c=>mediaOf(c))
+  const items=visualClipsAt(previewTime()).map(c=>mediaOf(c))
     .filter(item=>item&&item.kind==="video");
   const creating=items.find(item=>item.proxyStatus==="creating");
   const waiting=items.find(item=>item.proxyStatus==="waiting");
@@ -1810,12 +2463,52 @@ function updateProxyButton(){
   btn.classList.toggle("on",proxyEnabled&&!useOriginalMedia);
   if(btn.textContent!==text)btn.textContent=text;
 }
+/* Liga/desliga em tudo que mostra video: preview, miniaturas da lista,
+   card do clipe e o videozinho dentro do clipe na timeline */
+function refreshProxySurfaces(){
+  document.querySelectorAll(".mediaItem").forEach(el=>{
+    const item=media.find(m=>m.id===el.dataset.mediaId);
+    if(!item||item.kind!=="video")return;
+    const src=effectiveMediaSrc(item);
+    const v=el.querySelector(".thumb video");
+    if(v&&v.dataset.srcKey!==src){v.dataset.srcKey=src;v.src=src;v.load()}
+    const badge=el.querySelector("[data-proxy-badge]");
+    if(badge){
+      badge.textContent=proxyBadgeText(item);
+      if(item.proxyStatus==="ready")
+        badge.title="Proxy pronto: "+item.proxyWidth+"×"+item.proxyHeight+
+          (proxyEnabled?", ligado":", desligado")+". Clica pra ligar/desligar.";
+    }
+  });
+  document.querySelectorAll(".clip").forEach(el=>{
+    const clip=clips.find(c=>c.id===el.dataset.clipId);
+    const item=clip&&mediaOf(clip);
+    if(!item||item.kind!=="video")return;
+    const v=el.querySelector(".clipFilm video");
+    if(!v)return;
+    const src=effectiveMediaSrc(item);
+    if(v.dataset.srcKey!==src){
+      v.dataset.srcKey=src;v.src=src;v.load();
+      v.addEventListener("loadedmetadata",()=>{
+        try{v.currentTime=clamp(clip.offset||0,0,Math.max(0,item.dur-0.05))}catch(err){}
+      },{once:true});
+    }
+  });
+  if(current)updateSelectedCard(current,selectedClip());
+}
 function toggleProxy(){
+  if(exporting){toast("Espera a exportação terminar pra mexer no proxy");return}
   proxyEnabled=!proxyEnabled;
   displayedVisualId=null;displayedProxyAudioId=null;
-  updateProxyButton();syncPreview(true);
+  updateProxyButton();refreshProxySurfaces();syncPreview(true);
+  if(proxyEnabled){
+    media.forEach(item=>{
+      if(item.kind==="video"&&item.proxyStatus==="waiting")queueProxy(item,true);
+    });
+    processProxyQueue();
+  }
   toast(proxyEnabled?"Proxy ligado: preview leve, exportação no original 💜":
-    "Proxy desligado: preview no arquivo original");
+    "Proxy desligado de verdade: preview e miniaturas no original, criação pausada");
 }
 $("proxyBtn").onclick=toggleProxy;
 function setProxyState(item,patch){
@@ -1848,8 +2541,8 @@ function queueProxy(item,force){
   processProxyQueue();
 }
 async function processProxyQueue(){
-  if(proxyGeneratingId)return;
-  while(proxyQueue.length){
+  if(proxyGeneratingId||!proxyEnabled)return;
+  while(proxyQueue.length&&proxyEnabled){
     const id=proxyQueue.shift();
     const item=media.find(m=>m.id===id);
     if(!item||item.proxyStatus==="ready")continue;
@@ -1857,7 +2550,9 @@ async function processProxyQueue(){
     try{
       await createProxy(item);
     }catch(err){
-      if(!(err&&err.cancelled)&&media.some(m=>m.id===id)){
+      if(err&&err.cancelled&&!proxyEnabled&&media.some(m=>m.id===id)){
+        setProxyState(item,{proxyStatus:"waiting",proxyProgress:0});
+      }else if(!(err&&err.cancelled)&&media.some(m=>m.id===id)){
         console.error(err);
         setProxyState(item,{proxyStatus:"error",proxyProgress:0});
         toast("Não consegui criar o proxy de "+item.name+" 😢 O preview segue no original");
@@ -1876,6 +2571,7 @@ async function createProxy(item){
       v.onloadedmetadata=()=>{clearTimeout(to);res()};
       v.onerror=()=>{clearTimeout(to);rej(new Error("erro ao abrir o vídeo"))};
     });
+    if(!proxyEnabled){const e=new Error("proxy desligado");e.cancelled=true;throw e}
     const ow=v.videoWidth||item.width||1280,oh=v.videoHeight||item.height||720;
     const scale=Math.min(1,(mobileLayout()?640:854)/Math.max(ow,oh));
     const pw=Math.max(2,Math.round(ow*scale/2)*2);
@@ -1902,7 +2598,8 @@ async function createProxy(item){
     setProxyState(item,{proxyStatus:"ready",proxyProgress:100,proxySrc:proxySrc,
       proxyWidth:pw,proxyHeight:ph,proxySize:blob.size});
     toast("Proxy pronto 💜 "+pw+"×"+ph+" no preview, original na exportação");
-    const clip=visualClipsAt(playheadTime).find(c=>c.mediaId===item.id);
+    refreshProxySurfaces();
+    const clip=visualClipsAt(previewTime()).find(c=>c.mediaId===item.id);
     if(clip){
       displayedVisualId=null;displayedProxyAudioId=null;syncPreview(true);
     }else updateProxyButton();
@@ -1958,6 +2655,7 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
   };
   await proxySeekStart(v);
   v.playbackRate=mobileLayout()?2.5:1;
+  try{
   await new Promise((resolve,reject)=>{
     let done=false,drawing=false,pausedForQueue=false;
     let lastTime=-1,lastAdvance=performance.now();
@@ -1983,7 +2681,7 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
     };
     const timer=setInterval(()=>{
       if(done)return;
-      if(!media.some(m=>m.id===item.id)){
+      if(!media.some(m=>m.id===item.id)||!proxyEnabled){
         const e=new Error("cancelado");e.cancelled=true;finish(e);return;
       }
       if(encodeError){finish(encodeError);return}
@@ -2011,6 +2709,10 @@ async function createProxyWithWebCodecs(item,v,pw,ph){
     schedule();
     v.play().catch(err=>{if(!exporting&&err.name!=="AbortError")finish(err)});
   });
+  }catch(err){
+    try{encoder.close()}catch(e){}
+    throw err;
+  }
   v.pause();
   while(nextFrame<totalFrames){
     encodeFrame();
@@ -2034,10 +2736,12 @@ async function createProxyWithRecorder(item,v,pw,ph){
   const parts=[];
   recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
   const stopped=new Promise(r=>recorder.onstop=r);
+  v.playbackRate=1;
   await proxySeekStart(v);
   ctx.drawImage(v,0,0,pw,ph);
   recorder.start(250);
   const total=isFinite(v.duration)&&v.duration>0?v.duration:item.dur;
+  try{
   await new Promise((resolve,reject)=>{
     let done=false,drawing=false,lastTime=-1,lastAdvance=performance.now();
     const finish=err=>{
@@ -2057,7 +2761,7 @@ async function createProxyWithRecorder(item,v,pw,ph){
     };
     const timer=setInterval(()=>{
       if(done)return;
-      if(!media.some(m=>m.id===item.id)){
+      if(!media.some(m=>m.id===item.id)||!proxyEnabled){
         const e=new Error("cancelado");e.cancelled=true;finish(e);return;
       }
       if(exporting){
@@ -2078,8 +2782,10 @@ async function createProxyWithRecorder(item,v,pw,ph){
     schedule();
     v.play().catch(err=>{if(!exporting&&err.name!=="AbortError")finish(err)});
   });
-  v.pause();
-  if(recorder.state!=="inactive")recorder.stop();
+  }finally{
+    v.pause();
+    if(recorder.state!=="inactive")recorder.stop();
+  }
   await stopped;
   return new Blob(parts,{type:mime.split(";")[0]});
 }
@@ -2088,17 +2794,18 @@ function deleteSelectedClip(){
   if(!clip){toast("Seleciona um clipe primeiro");return}
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   pushHistory();
+  if(selectedKeyframe&&selectedKeyframe.clipId===clip.id)selectedKeyframe=null;
   clips=clips.filter(c=>c.id!==clip.id);
   playheadTime=clamp(playheadTime,0,totalDuration());
   displayedVisualId=null;displayedAudioId=null;displayedAudio2Id=null;lastPlaceholderKey=null;
   const sorted=[...clips].sort((a,b)=>a.start-b.start);
   const next=sorted.find(c=>c.start>=playheadTime)||sorted[sorted.length-1]||null;
   selectClip(next,false);
-  renderTimeline();syncPreview(true);
 }
 $("deleteSelBtn").onclick=()=>deleteSelectedClip();
 function selectMedia(item){
   const clip=addClip(item);
+  if(!clip){toast("As trilhas tão travadas 🔒 Destrava uma pra adicionar");return}
   selectClip(clip,true);
   if(mobileLayout())closeMobileSheets();
 }
@@ -2112,23 +2819,28 @@ $("stage").addEventListener("click",()=>{
 });
 $("backBtn").onclick=()=>seekBy(-5);
 $("fwdBtn").onclick=()=>seekBy(5);
-let scrubbing=false;
+let scrubbing=false,scrubPointerId=null;
 function scrubTo(e){
   if(totalDuration()===0)return;
   const r=$("progressWrap").getBoundingClientRect();
   seekTimeline(clamp((e.clientX-r.left)/r.width,0,1)*totalDuration());
 }
 $("progressWrap").addEventListener("pointerdown",e=>{
-  scrubbing=true;playing=false;$("playBtn").textContent="▶";
+  if(e.button!==undefined&&e.button!==0)return;
+  scrubbing=true;scrubPointerId=e.pointerId;
+  playing=false;$("playBtn").textContent="▶";
   pauseAllVisual();audio.pause();audio2.pause();
   scrubTo(e);
 });
-addEventListener("pointermove",e=>{if(scrubbing)scrubTo(e)});
-addEventListener("pointerup",()=>{
-  if(!scrubbing)return;
-  scrubbing=false;playing=false;$("playBtn").textContent="▶";
+addEventListener("pointermove",e=>{if(scrubbing&&e.pointerId===scrubPointerId)scrubTo(e)});
+function endProgressScrub(e){
+  if(!scrubbing||e.pointerId!==scrubPointerId)return;
+  scrubbing=false;scrubPointerId=null;
+  playing=false;$("playBtn").textContent="▶";
   syncPreview(true);
-});
+}
+addEventListener("pointerup",endProgressScrub);
+addEventListener("pointercancel",endProgressScrub);
 function toggleMute(){
   mutedState=!mutedState;
   audio.muted=mutedState;audio2.muted=mutedState;
@@ -2176,7 +2888,8 @@ $("qualitySel").onchange=e=>{currentQuality=+e.target.value;fitStage()};
 function handleResize(){
   if(!mobileLayout())closeMobileSheets();
   fitStage();
-  renderTimeline();
+  syncTimelineExtent(true);
+  syncKeyframeUI();
 }
 addEventListener("resize",handleResize);
 addEventListener("orientationchange",()=>setTimeout(handleResize,250));
@@ -2226,7 +2939,6 @@ function moveSelectedLayer(dir){
   clip.track=target;
   const preset=maybeOverlayPreset(clip);
   selectClip(clip,false);
-  renderTimeline();syncPreview(true);
   toast(preset?"Sobreposto na "+target+" 💜 Arrasta ele no preview ou ajusta a escala":
     "Clipe agora tá na "+target+" 💜");
 }
@@ -2238,14 +2950,16 @@ function setSelectedDuration(v){
     .reduce((mn,c)=>Math.min(mn,c.start),Infinity);
   const maxDur=Math.max(MIN_CLIP,Math.min(60,nextStart-clip.start));
   clip.dur=clamp(v,MIN_CLIP,maxDur);
+  keyframesOf(clip).forEach(kf=>{kf.t=clamp(kf.t,0,clip.dur)});
   playheadTime=clamp(playheadTime,0,totalDuration());
   updateSelectedCard(item,clip);
-  renderTimeline();syncPreview(true);syncLayerPanel();
+  if(!syncTimelineClipEls())renderTimeline();
+  syncPreview(true);syncLayerPanel();
   return true;
 }
 function transformTarget(){
   const c=selectedClip();
-  return c&&(c.kind==="text"||isVisualClip(c))?clipTransform(c):transform;
+  return c&&(c.kind==="text"||isVisualClip(c))?editableTransform(c):transform;
 }
 function applyTransform(){
   const t=transformTarget();
@@ -2256,13 +2970,13 @@ function applyTransform(){
     isVisualClip(sel)?"· "+(selItem.kind==="image"?"Imagem":"Vídeo")+" · "+sel.track:
     "· Áudio · "+sel.track;
   if(sel&&sel.kind==="text"){
-    $("textRot").value=clamp(sel.rotation||0,-180,180);
-    $("textRotVal").textContent=Math.round(sel.rotation||0)+"°";
+    $("textRot").value=clamp(t.rotation,-180,180);
+    $("textRotVal").textContent=Math.round(t.rotation)+"°";
   }
   layer.style.transform="none";
   layer.style.opacity=1;
-  visualClipsAt(playheadTime).forEach(clip=>{
-    const slot=visualLayers[clip.track],ct=clipTransform(clip);
+  visualClipsAt(previewTime()).forEach(clip=>{
+    const slot=visualLayers[clip.track],ct=transformAt(clip,playheadTime);
     if(!slot)return;
     slot.wrap.style.transform="translate("+ct.x+"px,"+ct.y+"px) rotate("+ct.rotation+"deg) scale("+(ct.scale/100)+")";
     slot.wrap.style.opacity=clamp(ct.opacity/100,0,1);
@@ -2278,24 +2992,43 @@ function applyTransform(){
   setVal("rotVal",Math.round(t.rotation)+"°");
   setVal("opVal",Math.round(t.opacity)+"%");
   syncLayerPanel();
+  syncKeyframeUI();
   renderTextOverlay();
 }
+/* Salva antes de arrastar o slider, igual ao durRange: assim o Ctrl+Z
+   desfaz so esta mexida, mesmo quando ela grava num keyframe. */
+["scaleRange","xRange","rotRange","opRange"].forEach(id=>{
+  $(id).addEventListener("pointerdown",()=>{
+    const clip=selectedClip();
+    if(clip&&(clip.kind==="text"||isVisualClip(clip))&&!lockedTracks.has(clip.track))pushHistory();
+  });
+});
+$("textRot").addEventListener("pointerdown",()=>{
+  const c=selectedTextClip();
+  if(c&&!lockedTracks.has(c.track))pushHistory();
+});
 $("scaleRange").oninput=e=>{transformTarget().scale=+e.target.value;applyTransform()};
 $("xRange").oninput=e=>{transformTarget().x=+e.target.value;applyTransform()};
 $("rotRange").oninput=e=>{transformTarget().rotation=+e.target.value;applyTransform()};
 $("opRange").oninput=e=>{transformTarget().opacity=+e.target.value;applyTransform()};
 $("resetTransformBtn").onclick=()=>{
   const t=transformTarget(),sel=selectedClip();
+  if(sel&&lockedTracks.has(sel.track)){toast("Trilha "+sel.track+" tá travada 🔒");return}
+  if(sel&&(sel.kind==="text"||isVisualClip(sel)))pushHistory();
   Object.assign(t,{scale:100,x:0,y:0,rotation:0,opacity:100});
   if(sel&&isVisualClip(sel))sel._overlayPreset=true;
   applyTransform();
   toast(sel&&sel.kind==="text"?"Texto zerado 💜":
     sel&&isVisualClip(sel)?"Clipe da "+sel.track+" zerado, tela cheia 💜":"Vídeo zerado 💜");
 };
-function bindNumber(id,set,min,max){
+function bindNumber(id,set,min,max,withHistory){
   const el=$(id);
   const parse=()=>parseFloat(el.value.replace(",",".").replace(/[^0-9.\-]/g,""));
-  el.addEventListener("focus",()=>el.select());
+  let before=null,beforeValue="";
+  el.addEventListener("focus",()=>{
+    if(withHistory){before=snapshot();beforeValue=el.value}
+    el.select();
+  });
   el.addEventListener("input",()=>{
     const v=parse();
     if(isFinite(v))set(clamp(v,min,max));
@@ -2305,13 +3038,15 @@ function bindNumber(id,set,min,max){
     const v=parse();
     if(isFinite(v))set(clamp(v,min,max));
     applyTransform();applyVolumeSpeed();
+    if(withHistory&&before&&el.value!==beforeValue)pushHistory(before);
+    before=null;
   });
 }
-bindNumber("scaleVal",v=>{transformTarget().scale=v;applyTransform()},10,300);
-bindNumber("xVal",v=>{transformTarget().x=v;applyTransform()},-1000,1000);
-bindNumber("yVal",v=>{transformTarget().y=v;applyTransform()},-1000,1000);
-bindNumber("rotVal",v=>{transformTarget().rotation=v;applyTransform()},-180,180);
-bindNumber("opVal",v=>{transformTarget().opacity=v;applyTransform()},0,100);
+bindNumber("scaleVal",v=>{transformTarget().scale=v;applyTransform()},10,300,true);
+bindNumber("xVal",v=>{transformTarget().x=v;applyTransform()},-1000,1000,true);
+bindNumber("yVal",v=>{transformTarget().y=v;applyTransform()},-1000,1000,true);
+bindNumber("rotVal",v=>{transformTarget().rotation=v;applyTransform()},-180,180,true);
+bindNumber("opVal",v=>{transformTarget().opacity=v;applyTransform()},0,100,true);
 bindNumber("volVal",v=>{volumeState=v;applyVolumeSpeed()},0,100);
 $("layerUpBtn").onclick=()=>moveSelectedLayer(1);
 $("layerDownBtn").onclick=()=>moveSelectedLayer(-1);
@@ -2336,7 +3071,7 @@ function syncSpeedUI(){
 function applyVolumeSpeed(){
   const vol=clamp(volumeState/100,0,1);
   audio.volume=vol;audio2.volume=vol;
-  visualClipsAt(playheadTime).forEach(clip=>{
+  visualClipsAt(previewTime()).forEach(clip=>{
     const slot=visualLayers[clip.track];
     if(!slot)return;
     slot.video.volume=vol;slot.proxyAudio.volume=vol;
@@ -2376,11 +3111,13 @@ function setSelectedClipSpeed(percent){
   clips.forEach(c=>{
     if(c.id!==clip.id&&c.track===clip.track&&c.start>=oldEnd-0.001)c.start+=delta;
   });
+  const kfRatio=clip.dur?newDur/clip.dur:1;
+  keyframesOf(clip).forEach(kf=>{kf.t*=kfRatio});
   clip.speed=newSpeed;
   clip.dur=newDur;
   playheadTime=clamp(playheadTime,0,totalDuration());
   updateSelectedCard(mediaOf(clip),clip);
-  renderTimeline();
+  if(!syncTimelineClipEls())renderTimeline();
   syncPreview(true);
   applyVolumeSpeed();
   return true;
@@ -2426,9 +3163,11 @@ function splitSelectedClip(){
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   const item=mediaOf(clip),cut=playheadTime,end=clipEnd(clip),speed=clip.speed||1;
   pushHistory();
+  const splitKfs=splitKeyframes(clip,cut-clip.start);
   const right={...clip,id:newId(),start:cut,
     dur:end-cut,offset:(!item||item.kind==="image")?0:(clip.offset||0)+(cut-clip.start)*speed,
-    sourceDur:clip.sourceDur||(item?item.dur:9999),speed:speed};
+    sourceDur:clip.sourceDur||(item?item.dur:9999),speed:speed,keyframes:splitKfs[1]};
+  clip.keyframes=splitKfs[0];
   clip.dur=cut-clip.start;
   clips.push(right);
   selectClip(right,false);
@@ -2439,7 +3178,7 @@ function duplicateSelected(){
   if(!clip){toast("Seleciona um clipe primeiro");return}
   if(lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
   pushHistory();
-  const copy={...clip,id:newId(),start:findGap(clip.track,clipEnd(clip),clip.dur)};
+  const copy={...clip,id:newId(),start:findGap(clip.track,clipEnd(clip),clip.dur),keyframes:cloneKeyframes(clip)};
   clips.push(copy);
   maybeOverlayPreset(copy);
   selectClip(copy,true);
@@ -2448,7 +3187,7 @@ function copySelected(cut){
   const clip=selectedClip();
   if(!clip){toast("Seleciona um clipe primeiro");return}
   if(cut&&lockedTracks.has(clip.track)){toast("Trilha "+clip.track+" tá travada 🔒");return}
-  clipboardClip={...clip};
+  clipboardClip={...clip,keyframes:cloneKeyframes(clip)};
   if(cut)deleteSelectedClip();
   toast(cut?"Clipe recortado, Ctrl+V cola":"Clipe copiado, Ctrl+V cola");
 }
@@ -2458,7 +3197,7 @@ function pasteClip(){
   if(!item&&clipboardClip.kind!=="text"){toast("A mídia desse clipe foi apagada");return}
   if(lockedTracks.has(clipboardClip.track)){toast("Trilha "+clipboardClip.track+" tá travada 🔒");return}
   pushHistory();
-  const copy={...clipboardClip,id:newId(),start:findGap(clipboardClip.track,playheadTime,clipboardClip.dur)};
+  const copy={...clipboardClip,id:newId(),start:findGap(clipboardClip.track,playheadTime,clipboardClip.dur),keyframes:cloneKeyframes(clipboardClip)};
   clips.push(copy);
   maybeOverlayPreset(copy);
   selectClip(copy,true);
@@ -2474,7 +3213,8 @@ function nudgeSelected(delta){
   if(Math.abs(newStart-clip.start)<0.0001)return;
   pushHistory();
   clip.start=newStart;
-  renderTimeline();syncPreview(true);
+  if(!syncTimelineClipEls())renderTimeline();
+  syncPreview(true);
 }
 function trimSelectedToPlayhead(side){
   const clip=selectedClip();
@@ -2486,14 +3226,18 @@ function trimSelectedToPlayhead(side){
   const item=mediaOf(clip),speed=clip.speed||1;
   pushHistory();
   if(side==="left"){
-    if(item&&item.kind!=="image")clip.offset=(clip.offset||0)+(playheadTime-clip.start)*speed;
+    const cutLocal=playheadTime-clip.start;
+    if(item&&item.kind!=="image")clip.offset=(clip.offset||0)+cutLocal*speed;
     clip.dur=clipEnd(clip)-playheadTime;
     clip.start=playheadTime;
+    clip.keyframes=keyframesOf(clip).map(kf=>Object.assign({},kf,{t:clamp(kf.t-cutLocal,0,clip.dur)}));
   }else{
     clip.dur=playheadTime-clip.start;
+    keyframesOf(clip).forEach(kf=>{kf.t=clamp(kf.t,0,clip.dur)});
   }
   updateSelectedCard(item,clip);
-  renderTimeline();syncPreview(true);
+  if(!syncTimelineClipEls())renderTimeline();
+  syncPreview(true);
 }
 function selectRelativeClip(dir){
   if(!clips.length)return;
@@ -2512,7 +3256,7 @@ function jumpEdge(dir){
 function setZoom(px){
   PX=clamp(px,6,42);
   $("zoomRange").value=PX;
-  renderTimeline();
+  queueTimelineRender();
 }
 function toggleShortcuts(force){
   const modal=$("shortcutsModal");
@@ -2528,7 +3272,7 @@ function toggleFullscreen(){
 function saveProject(){
   const name=($("projectName").textContent||"Meu_Edit").trim().replace(/\.[^.]+$/,"")||"Meu_Edit";
   const data={
-    app:"Qirvato Edits",version:"2.3.5",name:name,
+    app:"Qirvato Edits",version:"2.4.6",name:name,
     format:currentFormat,quality:currentQuality,
     transform:transform,volume:volumeState,proxyEnabled:proxyEnabled,
     media:media.map(m=>({id:m.id,name:m.name,kind:m.kind,dur:m.dur,
@@ -2568,12 +3312,16 @@ addEventListener("keydown",e=>{
     if(key==="Escape"&&el.blur)el.blur();
     return;
   }
+  if(tag==="BUTTON"&&(e.code==="Space"||key==="Enter"))return;
+  if(e.repeat&&(e.code==="Space"||key==="Delete"||key==="Backspace"||
+    ["s","q","w","m","f","k","d","v","x","b"].includes(lower)))return;
   if($("shortcutsModal").classList.contains("open")){
     if(key==="Escape"||key==="?"||key==="F1"){e.preventDefault();toggleShortcuts(false)}
     return;
   }
   if(key==="Escape"){
     if(document.body.classList.contains("mobileMediaOpen")||document.body.classList.contains("mobilePropsOpen"))closeMobileSheets();
+    else if(selectedKeyframe){selectedKeyframe=null;renderTimeline();syncKeyframeUI()}
     else selectClip(null,false);
     return;
   }
@@ -2607,7 +3355,7 @@ addEventListener("keydown",e=>{
   else if(key==="ArrowRight"){e.preventDefault();seekBy(e.shiftKey?5:1/30)}
   else if(key==="Home"){e.preventDefault();seekTimeline(0)}
   else if(key==="End"){e.preventDefault();seekTimeline(totalDuration())}
-  else if(key==="Delete"||key==="Backspace"){e.preventDefault();deleteSelectedClip()}
+  else if(key==="Delete"||key==="Backspace"){e.preventDefault();if(!deleteSelectedKeyframe())deleteSelectedClip()}
   else if(key==="Tab"){e.preventDefault();selectRelativeClip(e.shiftKey?-1:1)}
   else if(key===",")seekBy(-1/30);
   else if(key===".")seekBy(1/30);
@@ -2727,7 +3475,7 @@ function drawExportFrame(ctx,w,h,stageW,stageH,sourceEl,atTime){
   ctx.fillStyle="#000";
   ctx.fillRect(0,0,w,h);
   entries.forEach(entry=>{
-    const item=entry.item,el=entry.el,ct=clipTransform(entry.clip);
+    const item=entry.item,el=entry.el,ct=transformAt(entry.clip,t);
     const nw=item.kind==="video"?(el.videoWidth||w):(el.naturalWidth||w);
     const nh=item.kind==="video"?(el.videoHeight||h):(el.naturalHeight||h);
     const k=Math.min(w/nw,h/nh),dw=nw*k,dh=nh*k;
@@ -2740,12 +3488,12 @@ function drawExportFrame(ctx,w,h,stageW,stageH,sourceEl,atTime){
     ctx.restore();
   });
   textClipsAt(t).forEach(tc=>{
-    const fs=Math.max(10,tc.size*h/720);
+    const fs=Math.max(10,tc.size*h/720),tt=transformAt(tc,t);
     ctx.save();
-    ctx.translate(w/2+(tc.x||0)*(w/stageW),h/2+(tc.y||0)*(h/stageH));
-    ctx.rotate((tc.rotation||0)*Math.PI/180);
-    ctx.scale((tc.scale||100)/100,(tc.scale||100)/100);
-    ctx.globalAlpha=clamp((tc.opacity==null?100:tc.opacity)/100,0,1);
+    ctx.translate(w/2+tt.x*(w/stageW),h/2+tt.y*(h/stageH));
+    ctx.rotate(tt.rotation*Math.PI/180);
+    ctx.scale(tt.scale/100,tt.scale/100);
+    ctx.globalAlpha=clamp(tt.opacity/100,0,1);
     ctx.font=(tc.italic?"italic ":"")+(tc.bold?"900 ":"400 ")+fs+"px "+tc.font;
     ctx.textAlign="center";ctx.textBaseline="middle";
     const lines=[];
